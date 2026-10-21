@@ -49,7 +49,20 @@ function scalars(fields) {
 }
 // Route plans are supplied by the original dispatch, never by the callback.
 // This validates routing only; the recipient still checks the live approval gate.
+function implementationReviewRequired(context) {
+  const plan = context.routing;
+  if (plan !== undefined) {
+    record(plan, 'routing');
+    if (Object.hasOwn(plan, 'implementationReviewRequired') && typeof plan.implementationReviewRequired !== 'boolean') {
+      reject('CALLBACK_CONTEXT_INVALID', 'routing.implementationReviewRequired must be a boolean from the current contract/original dispatch');
+    }
+  }
+  return plan === undefined || !Object.hasOwn(plan, 'implementationReviewRequired') || plan.implementationReviewRequired;
+}
 function normalRoute(context, resultCode) {
+  if (!UUID.test(context.HARD_STOP_RETURN_TO_THREAD_ID ?? '')) reject('CALLBACK_CONTEXT_INVALID', 'confirmed director is required for every normal callback');
+  const reviewRequired = implementationReviewRequired(context);
+  if (!reviewRequired && context.ROLE === '03·审查' && context.REVIEW_MODE === 'IMPLEMENTATION_REVIEW') reject('CALLBACK_CONTEXT_INVALID', 'no-review route cannot carry an implementation review callback; trusted dispatch must select one consistent route');
   if (context.routing === undefined || context.CALLBACK_MODE === 'METADATA_CORRECTION') {
     return {CALLBACK_TARGET_THREAD_ID: context.RETURN_TO_THREAD_ID};
   }
@@ -62,19 +75,20 @@ function normalRoute(context, resultCode) {
     }
     ids.add(id);
   }
-  if (!UUID.test(context.HARD_STOP_RETURN_TO_THREAD_ID ?? '')) reject('CALLBACK_CONTEXT_INVALID', 'confirmed director is required for autonomous routing');
   exact(plan.roles['00·总监'], context.HARD_STOP_RETURN_TO_THREAD_ID, 'routing director');
   if (!UUID.test(plan.roles[context.ROLE] ?? '')) reject('CALLBACK_CONTEXT_INVALID', 'routing source role missing');
   if (!Object.hasOwn(plan.onResult, resultCode)) reject('CALLBACK_CONTEXT_INVALID', 'result has no authorized route');
   const role = plan.onResult[resultCode];
+  const directValidation = !reviewRequired && ((context.ROLE === '02·开发' && resultCode === 'IMPLEMENTED') || (context.ROLE === '04·修复' && resultCode === 'FIXED'));
   const allowed = context.ROLE === '03·审查'
     ? (context.REVIEW_MODE === 'CONTRACT_REVIEW' ? ['00·总监']
       : context.REVIEW_MODE === 'DIAGNOSIS_REVIEW' ? ['01·诊断', '02·开发', '04·修复', '00·总监']
       : ['01·诊断', '04·修复', '05·验证', '00·总监'])
     : context.ROLE === '01·诊断' ? ['03·审查', '00·总监']
-    : context.ROLE === '05·验证' ? ['01·诊断', '04·修复', '00·总监']
-    : ['03·审查', '00·总监'];
+    : context.ROLE === '05·验证' ? ['04·修复', '00·总监']
+    : ['00·总监', ...(reviewRequired ? ['03·审查'] : directValidation ? ['05·验证'] : [])];
   if (!allowed.includes(role) || !UUID.test(plan.roles[role] ?? '')) reject('CALLBACK_CONTEXT_INVALID', 'role transition not allowed/registered');
+  if (context.ROLE === '05·验证' && resultCode === 'NEEDS_DIAGNOSIS' && role !== '00·总监') reject('CALLBACK_CONTEXT_INVALID', 'new validation failure returns to the director to arrange diagnosis');
   if (context.ROLE === '03·审查' && context.REVIEW_MODE === 'DIAGNOSIS_REVIEW') {
     const destinations = {DIAGNOSIS_ACCEPTED: ['02·开发', '04·修复', '00·总监'], DIAGNOSIS_INCOMPLETE: ['01·诊断', '00·总监'], DIRECTOR_DECISION_REQUIRED: ['00·总监']};
     if (!Object.hasOwn(destinations, resultCode) || !destinations[resultCode].includes(role)) reject('CALLBACK_CONTEXT_INVALID', 'diagnosis outcome conflicts with its destination');
@@ -82,20 +96,23 @@ function normalRoute(context, resultCode) {
   if (context.REVIEW_MODE === 'DIAGNOSIS_REVIEW' && ['02·开发', '04·修复'].includes(role) && plan.implementationAuthorized !== true) {
     reject('CALLBACK_CONTEXT_INVALID', 'diagnosis review cannot create implementation authority');
   }
-  if (!Number.isSafeInteger(plan.retryUsed) || plan.retryUsed < 0 || !Number.isSafeInteger(plan.retryLimit) || plan.retryLimit < plan.retryUsed) {
-    reject('CALLBACK_CONTEXT_INVALID', 'explicit shared retry usage/limit required');
+  const hasRetryLimit = plan.retryLimit !== undefined && plan.retryLimit !== null;
+  if (!Number.isSafeInteger(plan.retryUsed) || plan.retryUsed < 0 ||
+      (hasRetryLimit && (!Number.isSafeInteger(plan.retryLimit) || plan.retryLimit < plan.retryUsed))) {
+    reject('CALLBACK_CONTEXT_INVALID', 'shared retry usage must be a nonnegative safe integer; a configured limit must be a safe integer at least as large as usage');
   }
   const retry = role === '01·诊断' || (role === '04·修复' &&
     (context.ROLE === '05·验证' || (context.ROLE === '03·审查' && context.REVIEW_MODE === 'IMPLEMENTATION_REVIEW')));
   const used = plan.retryUsed + Number(retry);
-  if (used > plan.retryLimit) reject('CALLBACK_RETRY_EXHAUSTED', 'return the unresolved batch to the director; do not reset or extend the budget');
+  if (hasRetryLimit && used > plan.retryLimit) reject('CALLBACK_RETRY_EXHAUSTED', 'return the unresolved batch to the director; do not reset or extend the budget');
   return {CALLBACK_TARGET_THREAD_ID: plan.roles[role], CALLBACK_TARGET_ROLE: role, RELAY_RETRIES_USED: used};
 }
 function identity(context, kind, resultCode) {
   record(context, 'context');
   if (!Object.hasOwn(SKILLS, context.ROLE)) reject('CALLBACK_CONTEXT_INVALID', 'ROLE must be an exact 01–05 role');
+  if (kind === 'COMPLETE' && (typeof context.CONTRACT_REVISION !== 'string' || !/^R[0-9]+$/.test(context.CONTRACT_REVISION))) reject('CALLBACK_CONTEXT_INVALID', 'CONTRACT_REVISION must be the current R<n> revision');
   const ids = {};
-  for (const key of ['PROJECT_ID', 'MILESTONE_ID', 'RELAY_ID', 'MASTER_RUN']) {
+  for (const key of ['PROJECT_ID', 'MILESTONE_ID', 'RELAY_ID', 'MASTER_RUN', 'CONTRACT_REVISION']) {
     if (kind === 'HARD_STOP' && (typeof context[key] !== 'string' || !context[key].trim())) ids[key] = 'UNKNOWN';
     else { textValue(context[key], key); ids[key] = context[key]; }
     if (kind === 'COMPLETE') known(ids[key], key);
@@ -104,7 +121,8 @@ function identity(context, kind, resultCode) {
   // A rejected intake must still be able to report to the confirmed director even
   // when its normal return route is missing or corrupt.
   const route = kind === 'HARD_STOP'
-    ? {CALLBACK_TARGET_THREAD_ID: context.HARD_STOP_RETURN_TO_THREAD_ID}
+    ? {CALLBACK_TARGET_THREAD_ID: context.HARD_STOP_RETURN_TO_THREAD_ID,
+      RELAY_RETRIES_USED: Number.isSafeInteger(context.routing?.retryUsed) && context.routing.retryUsed >= 0 ? context.routing.retryUsed : 'UNKNOWN'}
     : normalRoute(context, resultCode);
   if (!UUID.test(route.CALLBACK_TARGET_THREAD_ID ?? '')) reject('CALLBACK_CONTEXT_INVALID', 'callback target must be an exact confirmed thread UUID');
   if (kind === 'COMPLETE' && context.ROLE === '03·审查' && context.REVIEW_MODE === 'CONTRACT_REVIEW') {
@@ -128,7 +146,7 @@ function chainKeys(context) {
   if (context.ROLE === '01·诊断' || (context.ROLE === '03·审查' && context.REVIEW_MODE === 'DIAGNOSIS_REVIEW')) return [];
   if (context.ROLE === '03·审查' && context.REVIEW_MODE === 'CONTRACT_REVIEW') return ['CONTRACT_REVISION_REVIEWED'];
   return [...CHAIN,
-    ...(['03·审查', '05·验证'].includes(context.ROLE) ? ['CONTRACT_REVISION_REVIEWED'] : []),
+    ...(context.ROLE === '03·审查' || (context.ROLE === '05·验证' && implementationReviewRequired(context)) ? ['CONTRACT_REVISION_REVIEWED'] : []),
     ...(context.ROLE === '05·验证' ? ['CONTRACT_REVISION_VALIDATED'] : [])];
 }
 function check(context, fields) {
@@ -140,6 +158,11 @@ function check(context, fields) {
     if (key !== 'FIX_CYCLES') textValue(fields[key], key);
   }
   if (!Number.isSafeInteger(fields.FIX_CYCLES) || fields.FIX_CYCLES < 0) reject('CALLBACK_FORMAT_INVALID', 'FIX_CYCLES must be an explicit nonnegative integer');
+  if (Object.hasOwn(fields, 'RELAY_RETRIES_USED') &&
+      !(fields.CALLBACK_KIND === 'HARD_STOP' && fields.RELAY_RETRIES_USED === 'UNKNOWN') &&
+      (!Number.isSafeInteger(fields.RELAY_RETRIES_USED) || fields.RELAY_RETRIES_USED < 0)) {
+    reject('CALLBACK_FORMAT_INVALID', 'RELAY_RETRIES_USED must be a nonnegative safe integer; only a hard stop may preserve UNKNOWN');
+  }
   if (!['fast', 'default', 'unknown'].includes(fields.SERVICE_TIER_ACTUAL)) reject('CALLBACK_FORMAT_INVALID', 'SERVICE_TIER_ACTUAL must be fast/default/unknown');
   if (fields.PROCESS_OWNERSHIP === 'NONE' && fields.PROCESS_CLEANUP !== 'NOT_NEEDED') reject('CALLBACK_FORMAT_INVALID', 'no owned processes: PROCESS_CLEANUP must be NOT_NEEDED');
   if (fields.PROCESS_OWNERSHIP !== 'NONE' && !/^(?:PASS|PERSISTENT_AUTHORIZED|UNKNOWN|FAILED:.+)$/.test(fields.PROCESS_CLEANUP)) reject('CALLBACK_FORMAT_INVALID', 'owned/unknown processes require an explicit cleanup outcome');
@@ -151,6 +174,10 @@ function check(context, fields) {
   }
   const expected = context.expected ?? {};
   scalars(expected);
+  if (context.ROLE === '05·验证' && !implementationReviewRequired(context) &&
+      (Object.hasOwn(expected, 'CONTRACT_REVISION_REVIEWED') || Object.hasOwn(fields, 'CONTRACT_REVISION_REVIEWED'))) {
+    reject('CALLBACK_CONTEXT_CONFLICT', 'direct execution-to-validation route must not carry implementation REVIEWED');
+  }
   if (fields.CALLBACK_MODE === 'METADATA_CORRECTION') {
     known(expected.SOURCE_EXECUTION_RELAY_ID, 'context.expected.SOURCE_EXECUTION_RELAY_ID');
     textValue(fields.SOURCE_EXECUTION_RELAY_ID, 'SOURCE_EXECUTION_RELAY_ID');
@@ -166,10 +193,13 @@ function check(context, fields) {
     if (!Object.hasOwn(fields, key)) reject('CALLBACK_FORMAT_INVALID', `missing ${key}; never infer it from context.expected`);
     exact(fields[key], value, key);
   }
-  const revisions = chainKeys(context).filter(key => key.startsWith('CONTRACT_REVISION_'));
+  const revisions = ['CONTRACT_REVISION_EXECUTED', 'CONTRACT_REVISION_REVIEWED', 'CONTRACT_REVISION_VALIDATED'].filter(key => Object.hasOwn(fields, key));
   for (const key of revisions) {
+    if ((context.ROLE === '01·诊断' || (context.ROLE === '03·审查' && context.REVIEW_MODE === 'DIAGNOSIS_REVIEW')) && !Object.hasOwn(expected, key)) {
+      reject('CALLBACK_CONTEXT_CONFLICT', 'diagnosis may only preserve stage revisions bound to actual upstream evidence');
+    }
     if (!/^R[0-9]+$/.test(fields[key])) reject('CALLBACK_CONTEXT_CONFLICT', `${key} must be an actual R<n> revision`);
-    exact(fields[key], fields[revisions[0]], key);
+    exact(fields[key], fields.CONTRACT_REVISION, key);
   }
   if (chainKeys(context).includes('EXECUTOR_KIND_ACTUAL')) {
     if (!['INTERNAL_02', 'INTERNAL_04', 'EXTERNAL'].includes(fields.EXECUTOR_KIND_ACTUAL)) reject('CALLBACK_CONTEXT_CONFLICT', 'illegal executor source');
@@ -265,11 +295,15 @@ export function parseLegacyCapsule(prompt) {
     if (!match || !match[2].trim()) reject('CALLBACK_FORMAT_INVALID', 'legacy capsule ambiguous; inspect the original evidence, do not guess');
     if (Object.hasOwn(result, match[1])) reject('CALLBACK_FORMAT_INVALID', `duplicate field ${match[1]}`);
     if (match[2].startsWith('"')) reject('CALLBACK_FORMAT_INVALID', 'quoted/mixed values require canonical parsing or source inspection');
-    if (match[1] === 'FIX_CYCLES') {
-      if (!/^(?:0|[1-9][0-9]*)$/.test(match[2])) reject('CALLBACK_FORMAT_INVALID', 'legacy FIX_CYCLES is not an exact integer');
-      result[match[1]] = Number(match[2]);
+    if (['FIX_CYCLES', 'RELAY_RETRIES_USED'].includes(match[1])) {
+      if (match[1] === 'RELAY_RETRIES_USED' && match[2] === 'UNKNOWN') result[match[1]] = 'UNKNOWN';
+      else {
+        if (!/^(?:0|[1-9][0-9]*)$/.test(match[2]) || !Number.isSafeInteger(Number(match[2]))) reject('CALLBACK_FORMAT_INVALID', `legacy ${match[1]} is not an exact nonnegative safe integer`);
+        result[match[1]] = Number(match[2]);
+      }
     } else result[match[1]] = match[2];
   }
+  if (result.RELAY_RETRIES_USED === 'UNKNOWN' && result.CALLBACK_KIND !== 'HARD_STOP') reject('CALLBACK_FORMAT_INVALID', 'legacy UNKNOWN retry usage requires HARD_STOP');
   scalars(result);
   return result;
 }

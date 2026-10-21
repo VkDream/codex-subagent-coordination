@@ -16,7 +16,7 @@
 
 - 文件职责、事实记录、唯一主 RUN、两层写回、归档、新项目与收口：执行 `00_Governance\RULES.md`，本页不重复正文。
 - 六角色接力：只有用户已开启当前精确项目的接力时，才读取 `{SKILLS_ROOT}\codex-workflow-router\references\kb-stage-relay.md`；角色、回传、revision、续页和胶囊按该协议执行。
-- 原生父子子智能体的职责、派发、并发和回包：按 00_Governance\AGENT_COLLABORATION.md；它不增加任务授权。
+- 六角色接力（ZCode 侧）：在 ZCode 环境执行时改读 `{ZCODE_SKILLS_ROOT}\codex-workflow-router\references\kb-stage-relay.md`（ZCode 原生父子会话适配版，含同目录 `relay-callback.md`）；上一条的 `.codex` 路径仅供 Codex 侧使用，两边各用各的，不互改。
 - 授权、Git、MCP、模型与子智能体、进程所有权、工程质量和验证层级：执行全局 `AGENTS.md`。知识库中的路径只证明位置，不扩大权限。
 - 用户说“不读知识库 / 不使用知识库”时不读取；说“知识库也不要写 / 全局只读 / 任何文件都不要修改 / 本轮不要落盘”时不写入。
 

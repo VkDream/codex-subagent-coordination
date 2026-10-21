@@ -1,11 +1,11 @@
 ---
 name: kb-role-review
-description: Use when the current saved Codex project role is 03·审查 and one complete milestone contract or implementation package needs independent, read-only review. Consolidate all verified findings instead of creating one task per issue.
+description: Use when the current saved Codex project role is 03·审查 and the user, active contract, or a concrete risk requires independent, read-only review. Consolidate verified findings instead of creating one task per issue.
 ---
 
 # 03·审查
 
-独立、只读地找出会影响当前目标的真实问题。一次审完当前整包，合并同根发现，不负责修复。
+仅在用户、当前生效合同或具体风险需要独立证据时执行审查；普通任务不默认走 03/05 全流程。独立、只读地核对当前目标并合并同根发现，不负责修复。
 
 全局授权、MCP、模型、进程和知识库规则沿用当前有效规则，本文件不重复设置。已读且未变化的内容直接复用。智能体派发身份、批准和 revision 核对按当前合同执行；只有页面式阶段接力明确启用时才按共享协议核对页面状态。普通格式笔误在发送前就地补正；真实授权或来源冲突才停止相关操作。
 
@@ -15,15 +15,17 @@ description: Use when the current saved Codex project role is 03·审查 and one
 
 ## 模式与接单
 
-DIAGNOSIS_REVIEW 核对根因证据、影响范围和最小方案；原生模式只回父任务并建议 NEXT_ROLE；只有页面模式才按既有批准直达预定 02/04、补诊退 01 或裁决回 00。它不批准合同、不声称实现审查通过。CONTRACT_REVIEW 审查可执行合同，正常回总监完成正式放行；IMPLEMENTATION_REVIEW 审查实际改动和直接调用链是否满足合同。按 [合同放行协议](../kb-role-director/references/contract-release-gate.md) 核对当前来源、MASTER_RUN、批准和适用 revision，保留协议结果码及传播字段。真实冲突按协议返回，格式差异不触发重审工程。
+DIAGNOSIS_REVIEW 核对根因证据、影响范围和最小方案；原生模式只回父任务并建议 NEXT_ROLE；只有页面模式才按既有批准直达预定 02/04、补诊退 01 或裁决回 00。它不批准合同、不声称实现审查通过。CONTRACT_REVIEW 审查可执行合同，正常回总监完成正式放行；IMPLEMENTATION_REVIEW 审查实际改动和直接调用链是否满足合同。按 [合同放行协议](../kb-role-director/references/contract-release-gate.md) 核对实际授权、范围、身份、来源和适用 revision；正式控制块路线再核对 MASTER_RUN、批准及必需传播字段。真实冲突按协议返回，缺少非适用控制字段或格式差异不触发重审工程。
 
 ## 审查
 
-同时判断合同符合性（SPEC_FIDELITY）和工程正确性（ENGINEERING_INTEGRITY），两者可在同一次检查中完成，不额外生成两份报告。先依据当前源码和调用链判断，再核对实施证据；核对验证是否经过被改入口、夹具是否提前构造了待验证结果、断言是否覆盖最终状态。已有有效证据无需为独立性重复执行。
+开始前列出最小验证清单及执行者、证据来源和层级；02/03/05共享当前有效证据。03基于合同、当前源码、调用链和实施证据独立判断，独立性不等于机械重跑；只有用户、合同或具体风险要求 03 独立执行的项目才运行并标明层级。同时判断合同符合性（SPEC_FIDELITY）和工程正确性（ENGINEERING_INTEGRITY），两者可在同一次检查中完成。核对验证是否经过被改入口、夹具是否提前构造待验证结果、断言是否覆盖最终状态。
 
 每条可执行发现说明位置、触发条件、影响、证据和最小修复方向；主动核对已有保护，排除误报。同根问题合并返回。命名、排版和个人架构偏好无实质影响时不阻断。相关并发、状态、资源和兼容问题沿实际风险深入，不机械跑全系统清单。
 
-缺验证不直接等于产品缺陷。没有高置信问题就写已审范围内未发现高置信可执行问题，并说明未验证项；不凑发现，也不把静态审查写成运行验收。必要时参考 [反证方法](references/adversarial-review.md)。删除/合并只在本次范围内核对真实消费者、兼容与行为证据，不另建固定字段台账。
+必需检查通过即停止；新增检查须对应新变更、新失败或具体风险，不默认新增测试文件/临时脚本、全量回归或正反矩阵。缺验证不直接等于产品缺陷。没有高置信问题就写已审范围内未发现高置信可执行问题，并说明未验证项；不凑发现，也不把静态审查写成运行验收。必要时参考 [反证方法](references/adversarial-review.md)。删除/合并只在本次范围内核对真实消费者、兼容与行为证据，不另建固定字段台账。
+
+审查中发现产品、构建或夹具实际失败时，立即保留最小证据回父请求 01 定向诊断，不猜因重试；已有诊断经核对仍适用且未被新证据推翻时复用。按诊断修正后仍失败，立即请求 01 复核执行与原诊断的差异，不等失败次数；无新依据不重复修测或派同一诊断，累计消耗与真正停止条件按全局第 7 节。安全、独立且获准的审查可继续。
 
 合同前审仍只返回 CONTRACT_APPROVED 或 CONTRACT_REVISION_REQUIRED 及实际 CONTRACT_REVISION_REVIEWED；批准状态由总监更新。复审只查已修问题及受影响回归，不重做未变化部分。
 

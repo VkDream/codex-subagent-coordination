@@ -1,0 +1,521 @@
+{
+  "date": "2026-10-21",
+  "scope": "public-candidate-static-and-synthetic",
+  "baseSuite": {
+    "total": 64,
+    "passed": 64,
+    "failed": 0,
+    "rows": [
+      {
+        "name": "diagnosis directly reaches review, not director",
+        "result": "PASS"
+      },
+      {
+        "name": "diagnostic review can request bounded supplementation",
+        "result": "PASS"
+      },
+      {
+        "name": "approved diagnosis reaches 02·开发",
+        "result": "PASS"
+      },
+      {
+        "name": "approved diagnosis reaches 04·修复",
+        "result": "PASS"
+      },
+      {
+        "name": "diagnosis cannot invent implementation permission",
+        "result": "PASS"
+      },
+      {
+        "name": "incomplete diagnosis cannot dispatch implementation",
+        "result": "PASS"
+      },
+      {
+        "name": "new approval need reaches director",
+        "result": "PASS"
+      },
+      {
+        "name": "contract approval always reaches director",
+        "result": "PASS"
+      },
+      {
+        "name": "contract approval cannot route straight to execution",
+        "result": "PASS"
+      },
+      {
+        "name": "diagnostic mode cannot assert contract approval",
+        "result": "PASS"
+      },
+      {
+        "name": "development reaches independent review",
+        "result": "PASS"
+      },
+      {
+        "name": "diagnosed review findings with authorized repair reach remediation",
+        "result": "PASS"
+      },
+      {
+        "name": "diagnosed validation failure with authorized repair reaches remediation",
+        "result": "PASS"
+      },
+      {
+        "name": "new validation failure returns to director for diagnosis with chain intact",
+        "result": "PASS"
+      },
+      {
+        "name": "completed remediation reaches review and preserves usage",
+        "result": "PASS"
+      },
+      {
+        "name": "review acceptance reaches validation",
+        "result": "PASS"
+      },
+      {
+        "name": "final validation reaches director",
+        "result": "PASS"
+      },
+      {
+        "name": "shared retry budget spans diagnosis and remediation",
+        "result": "PASS"
+      },
+      {
+        "name": "missing or null retry limit allows cumulative usage above two",
+        "result": "PASS"
+      },
+      {
+        "name": "invalid shared retry usage or configured limit is rejected",
+        "result": "PASS"
+      },
+      {
+        "name": "callback cannot reset its computed retry counter",
+        "result": "PASS"
+      },
+      {
+        "name": "unknown result cannot use fixed route as fallback",
+        "result": "PASS"
+      },
+      {
+        "name": "unregistered destination is rejected",
+        "result": "PASS"
+      },
+      {
+        "name": "same thread cannot impersonate two roles",
+        "result": "PASS"
+      },
+      {
+        "name": "diagnosis cannot bypass independent review",
+        "result": "PASS"
+      },
+      {
+        "name": "malformed normal plan cannot prevent hard-stop notification",
+        "result": "PASS"
+      },
+      {
+        "name": "tool target tampering is rejected",
+        "result": "PASS"
+      },
+      {
+        "name": "revision mismatch is still rejected",
+        "result": "PASS"
+      },
+      {
+        "name": "external execution cannot skip prereview",
+        "result": "PASS"
+      },
+      {
+        "name": "fixed in-flight route remains unchanged",
+        "result": "PASS"
+      },
+      {
+        "name": "fixed contract prereview cannot bypass director",
+        "result": "PASS"
+      },
+      {
+        "name": "metadata correction preserves fixed binding and original count",
+        "result": "PASS"
+      },
+      {
+        "name": "unicode, newlines and apparent fields remain evidence text",
+        "result": "PASS"
+      },
+      {
+        "name": "legacy receipt remains explicitly readable",
+        "result": "PASS"
+      },
+      {
+        "name": "normal direct handoff still requires a confirmed director",
+        "result": "PASS"
+      },
+      {
+        "name": "01·诊断 binds diagnostic callbacks to the current revision",
+        "result": "PASS"
+      },
+      {
+        "name": "03·审查 binds diagnostic callbacks to the current revision",
+        "result": "PASS"
+      },
+      {
+        "name": "mutually equal stage revisions cannot differ from the current contract",
+        "result": "PASS"
+      },
+      {
+        "name": "diagnostic callbacks preserve only current upstream stage revisions",
+        "result": "PASS"
+      },
+      {
+        "name": "diagnostic callbacks cannot invent unbound stage revisions",
+        "result": "PASS"
+      },
+      {
+        "name": "hard stop preserves unknown or rejected contract revisions as evidence",
+        "result": "PASS"
+      },
+      {
+        "name": "FIXED completion requires a valid hard-stop director",
+        "result": "PASS"
+      },
+      {
+        "name": "METADATA_CORRECTION completion requires a valid hard-stop director",
+        "result": "PASS"
+      },
+      {
+        "name": "autonomous routing still binds its director mapping",
+        "result": "PASS"
+      },
+      {
+        "name": "hard stop preserves safe shared retry usage without incrementing",
+        "result": "PASS"
+      },
+      {
+        "name": "hard stop uses UNKNOWN for missing or invalid shared retry usage",
+        "result": "PASS"
+      },
+      {
+        "name": "hard stop cannot reset or invent its dispatch retry usage",
+        "result": "PASS"
+      },
+      {
+        "name": "legacy routed receipt preserves numeric shared retry usage",
+        "result": "PASS"
+      },
+      {
+        "name": "legacy counters require exact nonnegative safe integers",
+        "result": "PASS"
+      },
+      {
+        "name": "legacy UNKNOWN retry usage is hard-stop-only and dispatch-bound",
+        "result": "PASS"
+      },
+      {
+        "name": "02·开发 explicitly authorized no-review completion reaches validation",
+        "result": "PASS"
+      },
+      {
+        "name": "04·修复 explicitly authorized no-review completion reaches validation",
+        "result": "PASS"
+      },
+      {
+        "name": "default and true review requirement reject execution-to-validation bypass",
+        "result": "PASS"
+      },
+      {
+        "name": "implementation review requirement accepts only a boolean when present",
+        "result": "PASS"
+      },
+      {
+        "name": "false review requirement cannot expand other result or role transitions",
+        "result": "PASS"
+      },
+      {
+        "name": "no-review validation requires execution and validation without REVIEWED",
+        "result": "PASS"
+      },
+      {
+        "name": "default and true validation require actual implementation REVIEWED",
+        "result": "PASS"
+      },
+      {
+        "name": "no-review validation rejects REVIEWED in either expected or actual fields",
+        "result": "PASS"
+      },
+      {
+        "name": "no-review validation retains the external prereview approval gate",
+        "result": "PASS"
+      },
+      {
+        "name": "no-review execution cannot enter implementation review",
+        "result": "PASS"
+      },
+      {
+        "name": "no-review implementation review rejects completion and correction but permits hard stop",
+        "result": "PASS"
+      },
+      {
+        "name": "no-review policy preserves contract and diagnosis review semantics",
+        "result": "PASS"
+      },
+      {
+        "name": "no-review execution metadata correction preserves the fixed return binding",
+        "result": "PASS"
+      },
+      {
+        "name": "new validation failure cannot bypass the director",
+        "result": "PASS"
+      }
+    ]
+  },
+  "additionalBoundaries": {
+    "total": 48,
+    "passed": 48,
+    "failed": 0,
+    "rows": [
+      {
+        "name": "parser rejects duplicate key",
+        "result": "PASS"
+      },
+      {
+        "name": "parser rejects alias key",
+        "result": "PASS"
+      },
+      {
+        "name": "parser rejects lowercase key",
+        "result": "PASS"
+      },
+      {
+        "name": "parser rejects bare value",
+        "result": "PASS"
+      },
+      {
+        "name": "parser rejects object value",
+        "result": "PASS"
+      },
+      {
+        "name": "parser rejects boolean value",
+        "result": "PASS"
+      },
+      {
+        "name": "parser rejects null value",
+        "result": "PASS"
+      },
+      {
+        "name": "parser rejects invalid escape",
+        "result": "PASS"
+      },
+      {
+        "name": "parser rejects leading prose",
+        "result": "PASS"
+      },
+      {
+        "name": "parser rejects trailing prose",
+        "result": "PASS"
+      },
+      {
+        "name": "parser rejects markdown wrapper",
+        "result": "PASS"
+      },
+      {
+        "name": "parser rejects trailing separator",
+        "result": "PASS"
+      },
+      {
+        "name": "parser rejects double separator",
+        "result": "PASS"
+      },
+      {
+        "name": "parser rejects empty value",
+        "result": "PASS"
+      },
+      {
+        "name": "parser rejects whitespace value",
+        "result": "PASS"
+      },
+      {
+        "name": "parser rejects infinite numeric value",
+        "result": "PASS"
+      },
+      {
+        "name": "parser rejects oversize capsule",
+        "result": "PASS"
+      },
+      {
+        "name": "parser rejects over 20 lines",
+        "result": "PASS"
+      },
+      {
+        "name": "CRLF and both separator forms preserve scalars",
+        "result": "PASS"
+      },
+      {
+        "name": "20 lines accepted exactly",
+        "result": "PASS"
+      },
+      {
+        "name": "render rejects more than 80 scalar fields",
+        "result": "PASS"
+      },
+      {
+        "name": "nonplain fields rejected",
+        "result": "PASS"
+      },
+      {
+        "name": "required receipt field MCP_ROUTE missing is rejected",
+        "result": "PASS"
+      },
+      {
+        "name": "required receipt field MCP_EVIDENCE missing is rejected",
+        "result": "PASS"
+      },
+      {
+        "name": "required receipt field PROCESS_CLEANUP missing is rejected",
+        "result": "PASS"
+      },
+      {
+        "name": "required receipt field VALIDATION_LEVEL missing is rejected",
+        "result": "PASS"
+      },
+      {
+        "name": "required receipt field VALIDATION_RESULT missing is rejected",
+        "result": "PASS"
+      },
+      {
+        "name": "required receipt field FIX_CYCLES missing is rejected",
+        "result": "PASS"
+      },
+      {
+        "name": "required receipt field BLOCKER missing is rejected",
+        "result": "PASS"
+      },
+      {
+        "name": "required receipt field RESULT_CODE missing is rejected",
+        "result": "PASS"
+      },
+      {
+        "name": "canonical FIX_CYCLES rejects -1 (number)",
+        "result": "PASS"
+      },
+      {
+        "name": "canonical FIX_CYCLES rejects 1.5 (number)",
+        "result": "PASS"
+      },
+      {
+        "name": "canonical FIX_CYCLES rejects \"1\" (string)",
+        "result": "PASS"
+      },
+      {
+        "name": "canonical FIX_CYCLES rejects 9007199254740992 (number)",
+        "result": "PASS"
+      },
+      {
+        "name": "canonical FIX_CYCLES accepts maximum safe integer",
+        "result": "PASS"
+      },
+      {
+        "name": "retry increment past safe integer is rejected",
+        "result": "PASS"
+      },
+      {
+        "name": "nonincrementing route preserves maximum safe integer",
+        "result": "PASS"
+      },
+      {
+        "name": "extra send-request options are rejected",
+        "result": "PASS"
+      },
+      {
+        "name": "missing send-request target is rejected",
+        "result": "PASS"
+      },
+      {
+        "name": "metadata correction rejects new ACTUAL_CHANGES",
+        "result": "PASS"
+      },
+      {
+        "name": "metadata correction rejects new VALIDATION_RESULT",
+        "result": "PASS"
+      },
+      {
+        "name": "metadata correction cannot reuse source relay identity",
+        "result": "PASS"
+      },
+      {
+        "name": "metadata correction cannot reset original fix usage",
+        "result": "PASS"
+      },
+      {
+        "name": "revoked external approval is rejected",
+        "result": "PASS"
+      },
+      {
+        "name": "hard stop without actual blocker is rejected",
+        "result": "PASS"
+      },
+      {
+        "name": "process cleanup must agree with ownership",
+        "result": "PASS"
+      },
+      {
+        "name": "legacy quoted mixed syntax is rejected",
+        "result": "PASS"
+      },
+      {
+        "name": "legacy duplicate identity is rejected",
+        "result": "PASS"
+      }
+    ]
+  },
+  "uniqueAutomatedCases": 112,
+  "sourceCorrespondence": "Guard and base test bytes equal the locally validated implementation before publishing.",
+  "configValidation": {
+    "roleFiles": 21,
+    "parse": "PASS",
+    "metadataMismatchCount": 0,
+    "configuredModels": {
+      "gpt-6.1-sol": 9,
+      "gpt-6-luna": 11,
+      "gpt-6-astra": 1
+    },
+    "configuredServiceTier": "default",
+    "actualServiceTier": "UNKNOWN"
+  },
+  "nativeOrchestrationSummary": {
+    "fullRoleChain": "actual controlled-fixture failure, diagnosis, repair, independent review, validation",
+    "directValidationAndRediagnosis": "actual verified-diagnosis reuse, repair to 05 without mandatory03, second failure returned to parent for 01, targeted repair and passing validation",
+    "scenarioResponseCount": 21,
+    "scenarioEvidenceLevel": "simulated input with actual role responses",
+    "continuationTrigger": "controlled protocol test, not actual context exhaustion",
+    "historicalControlledFailedAssertions": 5,
+    "historicalFixtureRepairActions": 3
+  },
+  "limits": [
+    "Does not send messages or verify live approval ledgers.",
+    "No durable automatic deduplication claim.",
+    "No page-mode end-to-end relay claim.",
+    "Actual runtime model, reasoning effort and service tier UNKNOWN.",
+    "No business GUI, real hardware or production claim.",
+    "No historical long-loop root-cause or performance-benefit claim."
+  ],
+  "skillFormatValidation": {
+    "skillCount": 7,
+    "result": "PASS",
+    "tool": "existing quick_validate.py",
+    "environment": "Python UTF-8 mode",
+    "initialFailure": "The first format check hit the host default GBK decoding error before schema validation; read-only diagnosis confirmed valid UTF-8 content; rerun used -X utf8. No Skill source or validator changes."
+  },
+  "localLinks": {
+    "checked": 60,
+    "broken": 0
+  },
+  "privacyScan": {
+    "privateWorkspaceAndCredentialPatternMatches": 0,
+    "scope": "entire public candidate; not a universal secrecy guarantee"
+  },
+  "prepublicationPolicyCorrections": {
+    "count": 2,
+    "issues": [
+      "Native dispatch revision is conditional on applicable existing contract evidence.",
+      "Remediation helper delegation does not force an unrequired independent review."
+    ],
+    "maintenanceSourceUpdated": true,
+    "validation": "Targeted text readback and affected TOML parsing; guard and behavior tests unchanged."
+  }
+}

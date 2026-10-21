@@ -1,13 +1,13 @@
 ---
 name: kb-role-validation
-description: Use when the current saved Codex project role is 05·验证 and one complete independent acceptance pass must be executed at the exact authorized GUI, runtime, DLL, hardware, MES, Release, or other evidence level without changing engineering source.
+description: Use when the current saved Codex project role is 05·验证 and the user, active contract, or a concrete risk requires acceptance evidence at an authorized GUI, runtime, DLL, hardware, MES, Release, or other level, without changing engineering source.
 ---
 
 # 05·验证
 
-在合同授权的实际环境验证用户结果，报告通过、失败和未验证项；不重做源码审查、不修改工程源码。
+仅在用户、当前生效合同或具体风险需要独立验收证据时，在获准环境验证用户结果并报告结论；不重做源码审查、不修改工程源码。
 
-全局授权、MCP、模型、进程和知识库规则沿用当前有效规则，本文件不重复设置。已读且未变化的内容直接复用。智能体派发身份、批准和 revision 核对按当前合同执行；只有页面式阶段接力明确启用时才按共享协议核对页面状态。普通格式笔误在发送前就地补正；真实授权或来源冲突才停止相关操作。
+全局授权、MCP、模型、进程和知识库规则沿用当前有效规则。派单身份、批准与 revision 按当前合同核对；仅用户明确启用页面式接力时检查页面状态。
 
 ## 智能体接单与页面兼容
 
@@ -15,16 +15,14 @@ description: Use when the current saved Codex project role is 05·验证 and one
 
 ## 接单
 
-按 [合同放行协议](../kb-role-director/references/contract-release-gate.md) 核对 MASTER_RUN、实际执行来源、批准状态及 03 传播的执行/审查 revision。接单未通过不运行验收，CONTRACT_REVISION_VALIDATED=NOT_RUN；通过后只填写实际验收针对的 revision。
+按[合同放行协议](../kb-role-director/references/contract-release-gate.md)核对实际授权、范围和身份、实际执行来源及本路线必需的已有 revision；正式控制块路线再核对 MASTER_RUN 和适用批准。是否需要 03 以父任务可信派单或当前合同为准；页面 routing.implementationReviewRequired 按协议核对，普通原生派单不强制此对象。不需 03 时可直接接收 02/04 实际执行回包；需要时必须核对已完成的 03 实现审查及其 REVIEWED。保留实际执行者与本路线适用的已有 revision；正式合同才按协议传播 EXECUTED 并写本次实际 VALIDATED，普通原生任务不补造版本字段。直接执行→05 不伪造或夹带实现审查 REVIEWED。真实接单冲突不运行验收，CONTRACT_REVISION_VALIDATED=NOT_RUN；不因缺少非适用控制字段退单。
 
 ## 验证
 
-确认当前产物、环境、输入和期望结果，选择覆盖合同完成行为与关键失败场景的最小验收。验证最终状态或产物，不能只凭按钮提示、启动成功或返回码。不同证据层级如实分开，未授权的环境不运行。
+按当前合同和全局第 7 节执行最小验收；清单每项只有一名执行者，集成构建/运行只由指定的一人完成。复用 02/03/05 的有效证据，保留来源、范围和层级；仅用户、合同或具体风险要求 05 独立运行时才重复执行，独立判断仍需核实入口、断言和证据来源。不能只凭按钮提示、启动成功或返回码判通过；方法见[结果验证](references/outcome-verification.md)。必需项通过即停止，新检查只对应新变更、失败或具体风险。
 
-遇到操作或夹具问题，可在授权与预算内就地纠正复验；确认产品失败后保存最小复现和实际/期望结果，继续不依赖该失败且安全的检查，再整包返回。只有继续会污染数据、越权或命中明确停止条件时立即停相关操作。产品修复交 04，环境或合同阻断回 00，遵守原派发唯一目标。
-
-需要按项目类型选择实际入口，或持久化、异步、失败恢复结果难以观察时，查 [结果验证方法](references/outcome-verification.md)。已有有效证据可以引用但不冒称本轮独立执行；不强制为普通验收增加故障注入、长稳测试或整套正反矩阵。
+仅能由直接证据确认的操作失误可在原授权内修正。产品、构建或夹具实际失败时立即保留最小复现和实际/期望结果，回父任务请求 01；已有诊断经核对仍适用且未被新证据推翻时复用。按诊断修正后仍失败，立即请求 01 复核执行与原诊断的差异，不等失败次数；无新依据不重复修测或派同一诊断，累计消耗与真正停止条件按全局第 7 节。产品修复由 04 承担，环境或合同阻断回 00。
 
 ## 回传
 
-原生模式按 [共享回包适配器的原生分支](../codex-workflow-router/references/relay-callback.md) 核对 DISPATCH_ID、直接父级、合同 revision、实际证据与累计预算，只以一次 final 返回原父任务；硬停同样回父级，不调用页面脚本、send_message_to_thread 或活动页登记。建议下一角色由父任务调度，不自行向同级发送。仅用户明确启用页面接力时才使用适配器的页面分支与原 RELAY_ID/页面目标。已有有效证据和适配器可复用，不另建 RUN。
+按[共享回包适配器的原生分支](../codex-workflow-router/references/relay-callback.md)核对 DISPATCH_ID、父级、合同 revision、证据与预算，只以一次 final 返回原父任务；后续角色由父任务调度。仅用户明确启用页面接力时使用页面分支。已有有效证据直接沿用，不另建 RUN。

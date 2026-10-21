@@ -1,6 +1,6 @@
 # Knowledge-Base Stage Relay V3.7
 
-仅在用户已为一个精确保存项目开启知识库阶段接力、要求自动路由，或当前固定角色需要继续当前里程碑时读取。该协议管理 Codex 任务页和紧凑回传，不配置 DSH、MCP、模型默认值、Git、工程权限或外部系统。
+仅在用户已为一个精确保存项目明确开启页面式阶段接力时适用。默认原生父子模式按 `relay-callback.md` 的原生分支以一次 final 回直接父级，不启用本协议的页面操作。该协议管理 Codex 任务页和紧凑回传，不配置 DSH、MCP、模型默认值、Git、工程权限或外部系统。
 
 ## 1. 权限与项目身份
 
@@ -29,7 +29,7 @@
 | 01·诊断 | kb-role-diagnosis | 一次交付完整基线或根因包；默认只读 |
 | 02·开发 | kb-role-development | 一次完成完整实现、普通同根修正、聚焦验证和自检 |
 | 03·审查 | kb-role-review | 独立只读地审完整诊断、合同或实现，区分三种模式并汇总全部高置信发现 |
-| 04·修复 | kb-role-remediation | 一次批量修复同合同内已验证发现，聚焦复验后回独立审查 |
+| 04·修复 | kb-role-remediation | 一次批量修复同合同内已有有效诊断且获准的问题，聚焦复验后按当前要求回传 |
 | 05·验证 | kb-role-validation | 一次完成合同指定层级的独立验收，不改工程 |
 
 活动标题必须逐字等于表中名称，不加项目、模型、里程碑或命令。其他角色页首次真正需要时才创建，之后复用。六个标题是职责槽位，不要求六页始终同时存在。
@@ -56,23 +56,23 @@
 
 ## 5. 角色自主判断与直接接力
 
-每页依次判断：职责内且权限/预算允许的工作在本页闭环；本阶段完成或明确需要另一专业角色时，按合同允许分支直接交接；只有目标/范围/权限/验收改变、真实接单冲突、不可替代条件缺失或无进展且预算耗尽时升级 00。职责独立不等于每一步都经总监转发。
+每页在原授权与真实硬限制内完成职责；实际报错、缺陷或验证失败立即经父级 00 安排 01 定向诊断；已有诊断只有经核对仍适用且未被新证据推翻时才可复用，修复仍须获准。按诊断修正后仍失败，立即回 00 安排 01 复核实际执行与原诊断的差异，不按次数继续试修。完成阶段或需要其他专业能力时按已授权分支交接；只有实质范围/权限/验收变化、身份冲突、必要条件缺失、具体风险或诊断后无可执行路径才请00裁决。普通修正次数不触发停工或用户审批。
 
-默认路径：00 定目标与边界 → [01 诊断 → 03 DIAGNOSIS_REVIEW] → 已获准的 02 或 04 → 03 IMPLEMENTATION_REVIEW → [05 必要验收] → 00 收口。需要首次批准、实质合同变更或强制前审时，03 CONTRACT_REVIEW → 00 放行；已有有效批准不因补诊、返修或转页重复前审。
+默认路径：00 定目标与边界 → [01 诊断 → 03 DIAGNOSIS_REVIEW] → 已获准的 02 或 04 → 03 IMPLEMENTATION_REVIEW → [05 必要验收] → 00 收口。当前 revision 合同/总监原始可信派发明确给出 `routing.implementationReviewRequired=false` 时，才允许 02 的 `IMPLEMENTED` 或 04 的 `FIXED` 直接进入已授权的 05；缺省或 `true` 仍要求 03。需要首次批准、实质合同变更或强制前审时，03 CONTRACT_REVIEW → 00 放行；已有有效批准不因补诊、返修或转页重复前审。
 
 - 01 整包交付根因、证据、最小方案和验证建议，正常直达 03，不让 00 只做转发。03 的 DIAGNOSIS_REVIEW 只评诊断/方案，不能伪造实现审查或合同批准；可自行补齐的小缺口当页查明，需专业补诊时整包退 01。
 - 03 诊断评审通过后，若当前合同已批准该范围和执行角色，直接交预定 02/04；否则带具体待批准事项回 00。高风险/外部执行的强制前审不跳过。
-- 02/04 完成修改、自检、同根普通修正和聚焦复验再交 03。编译/路径/夹具错误不是自动退单理由。03 一次审完整包，修复后只查已改及受影响部分；05 保存失败证据后继续安全且不依赖该失败的检查，再集中回包。
-- 03/05 发现已授权范围内的明确缺陷直接交 04；需补诊且合同允许则交 01。整包修复后仍经 03；05 不承担源码修改，03 保持只读。
+- 02/04 完成获准修改与聚焦自检后按上述可信分支交 03 或 05；实际报错或验证失败立即经父级 00 安排 01，获得有效诊断后再修正复验。编译/路径/夹具错误先留最小证据，不猜因试修或机械退单。03 一次审完整包，修复后只查已改及受影响部分；05 失败时立即提交诊断所需证据，安全且不依赖该失败的检查可继续。
+- 03/05 发现已授权范围内的实际缺陷，立即经父级 00 安排 01；已有诊断经核对仍适用且未被新证据推翻时可复用并交获准的04，不先盲修。整包修复后沿用当前 revision 的可信审查分支；05不承担源码修改，03保持只读。
 - 05 仅在合同确需独立实际验收时进入；无需更高层级时 03 交 00 收口。总监核对最终用户行为和证据，不重做角色已完成的检查。
 
 ### 跨页防循环与计数
 
-合同预设同一问题包的跨页退回预算，默认最多 2 次；补诊和返修共用，不能各自重新获得 2 次。路由到 01（补诊），以及 03 实现审查/05 → 04（返修）各消耗一次；首次诊断评审通过后进入已批准的实施角色不算退回。一个完整退回覆盖整包，不逐条回传。累计值随交接保留，换页、换角色、换 RELAY_ID/revision 不清零，独立问题不得偷偷混入同包。
+同一问题包的跨页退回仅累计留痕，不设默认次数上限；只有用户明确硬限额或具体风险停止条件才设置有限预算并注明依据，补诊和返修共用。路由到 01（补诊），以及 03 实现审查/05 → 04（返修）各累计一次；首次诊断评审通过后进入已批准的实施角色不算退回。一个完整退回覆盖整包，不逐条回传。累计值随交接保留，换页、换角色、换 RELAY_ID/revision 不清零，独立问题不得偷偷混入同包。
 
-页内普通修正的 FIX_CYCLES 按“基于一次结果作出的集中纠正并复验”计数，不按文件、编辑、命令或字段补正计数；默认最多两轮，合同已有更严格真实风险上限继续遵守。跨页预算与页内预算分别说明，已耗尽的页内修正不能靠转页续命。
+FIX_CYCLES按实际集中纠正并复验累计，不按文件、命令或格式补正计数，也不用于决定何时诊断。初遇实际问题立即按全局第7节请求01；已有诊断经核对仍适用且未被新证据推翻时复用。按诊断修正后仍失败，立即复核执行与原诊断的差异，不等失败次数；无新依据不重复修测或派同一诊断。用户明确硬限额与具体风险停止条件保留；跨页累计和FIX_CYCLES均不能清零。
 
-一次失败不立即停；同一失败经完整纠正仍无新证据、无方案变化时，不原样再试。预算耗尽且仍未解决回 00，说明改变方案或解除条件的具体需求；只追加计数上限不是有效裁决。已通过且未受改动影响的检查不重复。
+无新证据、无方案变化不重复同一尝试，已通过且未受影响的检查复用。真实阻断只停对应分支，安全独立项继续。普通问题由01定位、有权角色修复，00负责必要裁决，不将默认额度耗尽包装成等待用户批准。
 
 - 用户指定 DSH、DeepSeek、Kimi 或其他外部执行方时，只有当前 revision 已完成 03 独立前审并由 00 放行后才生成或发送一个 `EXECUTOR_KIND=EXTERNAL` 的完整外部合同；外部合同必须为 `PRE_REVIEW_REQUIRED=YES`、`PRE_REVIEW_RESULT=APPROVED` 且携带真实 `APPROVED_RELAY_ID`，不得继承内部 BOUNDED 路线的 `NO/NOT_REQUIRED` 跳过组合。这里“真实”表示 00 能在同一 `MASTER_RUN` 的活动控制块或 `CONTRACT_GATE_UPDATE` 中定位到同一 `PROJECT_ID`、`MILESTONE_ID`、`CONTRACT_REVISION`、`ROLE=03·审查`、返回 00 的 `CALLBACK_TARGET_THREAD_ID` 且 `APPROVAL_STATUS=APPROVED_ACTIVE` 的前审回包，并且 `APPROVAL_UPDATE_ID` 精确指向该主 RUN 当前唯一有效的 `CONTRACT_GATE_UPDATE`；缺失、过期、重复、错主 RUN/更新/项目/里程碑/revision/角色/回传目标均不得派发。外部执行方正常完成先回 00，由 00 核对 `CONTRACT_REVISION_EXECUTED` 后再派 03 做 `IMPLEMENTATION_REVIEW`，不重复派内部开发/修复。
 
@@ -100,7 +100,7 @@
 - 唯一 RELAY_ID；
 - 精确 TARGET_THREAD_ID、固定返回页 RETURN_TO_THREAD_ID 或已批准的结果分支 routing，以及始终指向 `00·总监` 的 HARD_STOP_RETURN_TO_THREAD_ID；
 - 当前角色、各分支预期接收角色、选择依据及唯一下一动作；分支目的页和任务范围必须来自当前合同，不能临时猜页或扩权；
-- MASTER_RUN 路径、当前修复复审计数和完整权限边界。
+- MASTER_RUN 路径、普通 `CONTRACT_REVISION`、当前修复复审计数和完整权限边界；01 与 03 的 `DIAGNOSIS_REVIEW` 也绑定该普通 revision，不伪造执行或实现审查 revision。
 - 可执行合同派发还包含与实际接收方一致的 `EXECUTOR_KIND=INTERNAL_02|INTERNAL_04|EXTERNAL`、`CONTRACT_REVISION`、`CONTRACT_STATE`、`PRE_REVIEW_REQUIRED/RESULT`、`APPROVED_REVISION/RELAY_ID`、`APPROVAL_UPDATE_ID`、`APPROVAL_STATUS` 和 `DEVELOPMENT_ALLOWED`；执行方不能只收到一个其可能无法访问的主 RUN 路径。00 在外部派发前必须完成上述批准绑定核对，执行方仍需检查胶囊字段完整且 revision 一致。外部执行方看到 `EXECUTOR_KIND` 缺失/不符、批准字段缺失/不一致或任何 `NO/NOT_REQUIRED` 跳过组合时，必须在工程动作前以 `CONTRACT_INTAKE_REJECTED` 硬停回 00。
 
 发送前由当前角色根据真实结果选择一个允许分支，按共享适配器生成唯一目标；未启用分支的在途派发仍按原 RETURN_TO_THREAD_ID，不私改绑定。只发送一次，成功后立即结束，不等待、不监工、不抄送总监。硬停始终只发给 HARD_STOP_RETURN_TO_THREAD_ID。胶囊写明 PRIMARY_SKILL、CALLBACK_KIND、实际 CALLBACK_TARGET_THREAD_ID；使用分支时还保留 CALLBACK_TARGET_ROLE 和 RELAY_RETRIES_USED。
@@ -109,7 +109,7 @@
 
 发送前执行共享适配器 `{SKILLS_ROOT}\codex-workflow-router\references\relay-callback.md`：用原派发/活动合同作为独立 context，生成并校验最终 `{threadId,prompt}`，然后原样发送一次，不手拼另一份回包。字段笔误在本角色内补正，不增加业务修复轮次或重跑已执行工作；真实身份/来源/批准/revision 冲突仍硬停。硬停允许携带缺失/冲突的上游信息，只向已确认的 00 告警。适配器不替代接单、批准台账、去重或发送回执门，旧格式在途包按适配器兼容段处理。
 
-可执行合同的来源与 revision 必须沿实际路径被下游消费并向终点传播：02、04 和外部工程执行方回与真实来源一致的 `EXECUTOR_KIND_ACTUAL` 及 `CONTRACT_REVISION_EXECUTED`；03 实现审查先核对来源分类，外部来源还核对强制前审，再回 `CONTRACT_REVISION_REVIEWED` 并保留已核对的执行方分类与 `EXECUTED`；05 保留执行链并新增 `CONTRACT_REVISION_VALIDATED`。03/04/05 在实际审查、修改或验收前必须将适用的上游字段与活动合同比较；缺失、`UNKNOWN` 或不一致时只硬停回 00，不走普通发现、修复或验收路线。
+合同的来源与 revision 必须沿实际路径被下游消费并向终点传播：所有页面回包身份均含来自可信派发 context 的普通 `CONTRACT_REVISION`，正常完成必须为精确 `R<n>`；01 和 03 的 `DIAGNOSIS_REVIEW` 不伪造执行或实现审查 revision。02、04 和外部工程执行方回与真实来源一致的 `EXECUTOR_KIND_ACTUAL` 及 `CONTRACT_REVISION_EXECUTED`；03 实现审查先核对来源分类，外部来源还核对强制前审，再回 `CONTRACT_REVISION_REVIEWED` 并保留已核对的执行方分类与 `EXECUTED`；05 保留执行链并新增 `CONTRACT_REVISION_VALIDATED`。缺省或 `routing.implementationReviewRequired=true` 时 05 保留 `REVIEWED`；同一当前 revision 的可信派发显式为 `false` 时不携带或伪造 `CONTRACT_REVISION_REVIEWED`，仍保留执行来源、执行/验证 revision 及适用批准字段和外部强制前审批准链。所有适用阶段 revision 都等于普通 `CONTRACT_REVISION`。各角色在实际诊断、审查、修改或验收前必须将适用的上游字段与活动合同比较；缺失、`UNKNOWN` 或不一致时只硬停回 00，不走普通发现、修复或验收路线。
 
 角色若启动过后台或长驻进程，必须在完成或硬停回传前按全局进程所有权门处理精确会话/进程树，并在胶囊中写明 `PROCESS_OWNERSHIP`、`PROCESS_CLEANUP`；未启动则写 `NONE/NOT_NEEDED`。不得为清理而扫描或终止用户后台、其他角色页或 Codex/MCP 宿主进程。
 
@@ -133,17 +133,21 @@
 | 03 诊断评审需新批准/业务裁决 | 00（明确需决定的事项） |
 | 03 合同前审通过 | 00（核对精确 revision，执行 `CONTRACT_GATE_UPDATE` 后才可派 02/外部执行方） |
 | 03 合同前审有问题或关键 UNKNOWN | 00（修订并递增 revision 后重新前审） |
-| 02 实现完成 | 03（IMPLEMENTATION_REVIEW） |
+| 02 实现完成，`implementationReviewRequired` 缺省或 true | 03（IMPLEMENTATION_REVIEW） |
+| 02 的 `IMPLEMENTED`，当前 revision 可信派发显式 `implementationReviewRequired=false` | 已授权的 05 |
 | 外部执行方实现完成 | 00（核对执行 revision 后派 03 做 IMPLEMENTATION_REVIEW） |
-| 03 实现审查有整包发现 | 04 |
+| 03 实现审查有整包新问题，缺少仍有效的诊断 | 00（立即安排 01 定向诊断，保留整包发现与执行链） |
+| 03 实现审查发现已有经核对仍适用且未被新证据推翻的诊断，且修复获准 | 04 |
 | 03 无高置信发现且合同要求独立验收 | 05 |
 | 03 无高置信发现且无需更高验收 | 00 |
-| 04 批量修复完成 | 03（IMPLEMENTATION_REVIEW） |
+| 04 批量修复完成，`implementationReviewRequired` 缺省或 true | 03（IMPLEMENTATION_REVIEW） |
+| 04 的 `FIXED`，当前 revision 可信派发显式 `implementationReviewRequired=false` | 已授权的 05 |
 | 05 PASS | 00 |
-| 05 可复现失败且仍在合同修复预算内 | 04 |
-| 03 实现审查或 05 的关键根因仍不明且允许补诊 | 01（整包补诊，保留当前执行链） |
+| 05 验证失败，缺少仍有效的诊断 | 00（立即安排 01 定向诊断，保留实际失败与执行链） |
+| 05 失败已有经核对仍适用且未被新证据推翻的诊断，且修复获准 | 04 |
+| 任一角色按诊断修正后仍失败 | 00（立即安排 01 复核执行与诊断差异，不凭次数放行） |
 
-任一角色硬停、扩权、规定的页内或跨页预算耗尽且仍失败、合同接单拒绝、执行方来源/revision 链不一致或关键证据冲突时不按正常完成表路由，只向 `HARD_STOP_RETURN_TO_THREAD_ID` 指定的 00·总监回传。`CONTRACT_REVIEW` 的 `RETURN_TO_THREAD_ID` 必须也是 00；否则 03 以 `CONTRACT_REVIEW_ROUTE_INVALID` 硬停，不能直接批准给开发。实现审查的来源错误使用 `IMPLEMENTATION_SOURCE_MISMATCH`，revision 错误使用 `IMPLEMENTATION_REVISION_MISMATCH`；修复接单错误使用 `CONTRACT_INTAKE_REJECTED`；验证的来源错误使用 `VALIDATION_SOURCE_MISMATCH`，revision 错误使用 `VALIDATION_REVISION_MISMATCH`。00 收口的来源错误使用 `CONTRACT_EXECUTION_SOURCE_MISMATCH`，revision 错误使用 `CONTRACT_REVISION_CHAIN_MISMATCH`。
+任一角色硬停、扩权、用户明确硬限额或具有具体风险依据的停止条件触发、合同接单拒绝、执行方来源/revision 链不一致或关键证据冲突时不按正常完成表路由，只向 `HARD_STOP_RETURN_TO_THREAD_ID` 指定的 00·总监回传。`CONTRACT_REVIEW` 的 `RETURN_TO_THREAD_ID` 必须也是 00；否则 03 以 `CONTRACT_REVIEW_ROUTE_INVALID` 硬停，不能直接批准给开发。实现审查的来源错误使用 `IMPLEMENTATION_SOURCE_MISMATCH`，revision 错误使用 `IMPLEMENTATION_REVISION_MISMATCH`；修复接单错误使用 `CONTRACT_INTAKE_REJECTED`；验证的来源错误使用 `VALIDATION_SOURCE_MISMATCH`，revision 错误使用 `VALIDATION_REVISION_MISMATCH`。00 收口的来源错误使用 `CONTRACT_EXECUTION_SOURCE_MISMATCH`，revision 错误使用 `CONTRACT_REVISION_CHAIN_MISMATCH`。
 
 ## 8. 未知与硬停
 
@@ -151,7 +155,7 @@
 
 UNKNOWN 先在当前角色授权与剩余预算内做定向核查；可自行查明或属于已授权实现细节时页内解决，不因标记 UNKNOWN 就立即回传。有限核查后仍缺少不可替代证据，或继续会越过行为、范围、权限、数据处理或验收的实质边界时，停止相关操作并向总监一次回传证据、阻断和恢复条件；其余不受影响的安全工作可先完成，但不得绕过接单/批准门或明确停止条件。总监先在既有授权内裁决，只有不可替代的用户输入、选择或新授权才提出最小用户问题；低影响 UNKNOWN 可保留后继续。严格停止条件的设定与同一阻断重派遵循全局“审查与验证”，执行方不得自行放宽生效合同。
 
-硬停不是丢包：必须只向合同中精确指向 00·总监 的 HARD_STOP_RETURN_TO_THREAD_ID 回传一次，包含已完成的安全工作、实际修改、验证、未知/阻断、未执行项、当前工程状态和建议下一关。不得同时向正常返回页发送，不得让用户手动转发，不得自动扩大权限或在预算外重跑。
+硬停不是丢包：固定返回、分支返回及元数据补正的 context 都必须有已确认属于 00·总监 的有效 HARD_STOP_RETURN_TO_THREAD_ID UUID。硬停只向该目标回传一次，包含已完成的安全工作、实际修改、验证、未知/阻断、未执行项、当前工程状态和建议下一关。RELAY_RETRIES_USED 保留可信原派发 routing.retryUsed 的非负安全整数、不递增；缺失或无效时写 UNKNOWN，并在已有证据字段保留原派发精确指针。正常路由损坏仍可向有效硬停目标告警；目标未知时只在当前页报告，不猜页或广播。不得同时向正常返回页发送，不得让用户手动转发，不得自动扩大权限或在预算外重跑。
 
 回传失败时：
 
@@ -160,7 +164,7 @@ UNKNOWN 先在当前角色授权与剩余预算内做定向核查；可自行查
 3. 若知识库也写入失败，当前页报告双重阻断并保留可复制胶囊；
 4. 不声称总监已经收到。
 
-接收方在推进前核对项目、MILESTONE_ID、来源 RELAY_ID、预期角色、分支累计预算、当前待处理状态，以及本路径适用的 `CONTRACT_REVISION_EXECUTED/REVIEWED/VALIDATED`。过期、重复、错项目、非预期回传或 revision 不匹配只拒绝并记录；一个有效回传最多触发一个下一阶段。
+接收方在推进前核对项目、MILESTONE_ID、来源 RELAY_ID、预期角色、分支累计预算、当前待处理状态，以及本路径适用的普通 `CONTRACT_REVISION` 或 `CONTRACT_REVISION_EXECUTED/REVIEWED/VALIDATED`。过期、重复、错项目、非预期回传或 revision 不匹配只拒绝并记录；一个有效回传最多触发一个下一阶段。
 
 ## 9. 一份主 RUN
 
@@ -227,7 +231,7 @@ UNKNOWN 先在当前角色授权与剩余预算内做定向核查；可自行查
 
 派发胶囊：
 
-    MILESTONE_ID=...；RELAY_ID=...；CYCLE=0/1/2
+    MILESTONE_ID=...；RELAY_ID=...；CYCLE=<实际阶段计数，不表示普通次数上限>
     TARGET_THREAD_ID=...；ROUTING_CONTEXT=<合同允许分支及活动页的精确context路径；旧在途可沿用固定RETURN_TO_THREAD_ID>
     HARD_STOP_RETURN_TO_THREAD_ID=<00·总监的精确 thread ID>
     PROJECT_ID=...；PATH=...；ROLE=...；EXECUTOR_KIND=INTERNAL_02|INTERNAL_04|EXTERNAL（允许修改、构建或运行时必填）
@@ -242,14 +246,14 @@ UNKNOWN 先在当前角色授权与剩余预算内做定向核查；可自行查
     AUTHORITY_SOURCE=...
     DELIVERABLES=...；VALIDATION=...
     DONE_WHEN=...
-    HARD_STOP=实质扩权/关键冲突/不可替代缺失/规定预算耗尽仍失败；普通失败页内处理
+    HARD_STOP=实质扩权/关键冲突/不可替代缺失/明确硬限额或具体风险条件触发；普通次数不硬停
     CALLBACK_ON_COMPLETE=按真实结果从已批准routing选择唯一下一页，携带累计退回预算，发送一次后结束
     CALLBACK_ON_HARD_STOP=只向 HARD_STOP_RETURN_TO_THREAD_ID 发送一次后结束；禁止双发
 
 完成胶囊：
 
     MILESTONE_ID=...；RELAY_ID=...；ROLE=...；RESULT_CODE=...
-    02/04/外部执行写 EXECUTOR_KIND_ACTUAL 与 CONTRACT_REVISION_EXECUTED；03 合同前审写 CONTRACT_REVISION_REVIEWED；03 实现审查保留执行方分类并写 EXECUTED 与 REVIEWED；05 保留执行链并写 CONTRACT_REVISION_VALIDATED；revision 值均精确
+    CONTRACT_REVISION=可信派发 context 的普通 revision（正常完成为 R<n>）；02/04/外部执行写 EXECUTOR_KIND_ACTUAL 与 CONTRACT_REVISION_EXECUTED；03 合同前审写 CONTRACT_REVISION_REVIEWED；03 实现审查保留执行方分类并写 CONTRACT_REVISION_EXECUTED 与 CONTRACT_REVISION_REVIEWED；05 保留执行链并写 CONTRACT_REVISION_VALIDATED，仅默认/true 分支保留 CONTRACT_REVISION_REVIEWED；阶段 revision 均等于 CONTRACT_REVISION
     PRIMARY_SKILL=与 ROLE 唯一匹配的 kb-role-* Skill
     CALLBACK_KIND=COMPLETE/HARD_STOP；CALLBACK_TARGET_THREAD_ID=实际唯一目的地
     SERVICE_TIER_ACTUAL=fast/default/unknown
@@ -257,7 +261,7 @@ UNKNOWN 先在当前角色授权与剩余预算内做定向核查；可自行查
     PROCESS_OWNERSHIP=NONE 或本角色精确会话/PID/用途；PROCESS_CLEANUP=NOT_NEEDED/PASS/PERSISTENT_AUTHORIZED/FAILED:原因/UNKNOWN
     ACTUAL_CHANGES=...
     VALIDATION_LEVEL=...；VALIDATION_RESULT=...
-    FIX_CYCLES=集中纠正轮次；RELAY_RETRIES_USED=跨页共用退回累计（分支模式必填）
+    FIX_CYCLES=集中纠正轮次；RELAY_RETRIES_USED=正常分支共用退回累计；硬停保留可信原累计，不递增，缺失/无效为 UNKNOWN 并留原派发指针
     FINDINGS_OR_RESOLUTION=...
     RULINGS=仅填写本阶段新增的关键裁决；无则省略
     UNKNOWN=...；UNEXECUTED=...
