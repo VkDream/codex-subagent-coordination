@@ -59,9 +59,9 @@
 
 至少两个工作包清楚、独立且预期缩短总耗时时，同批按必要数量派足；确有3—5包不惯性压成1—2包，不凑数、重复调查或各跑整套测试。全树并发最多8个，不含主任务；当前合同/运行时更低则服从更低值。同一角色可多实例，无Sol单实例限制。
 
-默认一层委派。原生专业例外允许主任务→01—05→专项助手两层；01—05不得互相派生或用通用角色/新任务页绕白名单，专项助手不得再派生。12个助手是doc-writer、fe-designer、image-analyst、log-forensics、mini-coder、night-guard、run-trace-auditor、spc-data-analyst、wpf-designer、x-topic-scout、architecture-diagrammer、code-simplifier。权限继承：01/03及助手只读；05及助手不改源码；02/04仅在合同白名单内委派实现。全树名额由主任务统一分配，不按分支另算。同文件、浏览器标签页、共享状态的写入及依赖读取串行；稳定只读证据可共享。构建/测试隔离输出、端口和数据状态，不能隔离则串行。
+默认一层委派。原生专业例外允许主任务→01—05→专项助手两层；01—05不得互相派生或用通用角色/新任务页绕白名单，专项助手不得再派生。18个助手是doc-writer、fe-designer、image-analyst、log-forensics、mini-coder、night-guard、run-trace-auditor、spc-data-analyst、wpf-designer、x-topic-scout、architecture-diagrammer、code-simplifier、researcher、github-researcher、docs-researcher、native-interop-specialist、build-release-investigator、ui-runtime-investigator。权限继承：01/03及助手只读；05及助手不改源码；02/04仅在合同白名单内委派实现。全树名额由主任务统一分配，不按分支另算。同文件、浏览器标签页、共享状态的写入及依赖读取串行；稳定只读证据可共享。构建/测试隔离输出、端口和数据状态，不能隔离则串行。
 
-专业角色直接用命名预设，不用通用Luna替代。当前模型映射：kb-03-review为GPT-6 Astra/ultra；诊断、开发、修复、前端设计、日志取证、证据链审计、WPF设计、架构图、代码精简为GPT-6.1 Sol/ultra；验证及其他专业/通用角色为GPT-6 Luna/max。17个专业角色的model、model_reasoning_effort、service_tier以 `{CODEX_HOME}\agents\` TOML为唯一配置来源，不继承页面表。仅未命中专业职责的通用任务用default/worker/luna_worker；explorer只作通用只读探索，均为Luna/max。
+专业角色直接用命名预设，不用通用Luna替代。当前模型映射：kb-03-review为GPT-6 Astra/ultra；诊断、开发、修复、前端设计、日志取证、证据链审计、WPF设计、架构图、代码精简、互操作取证、构建产物调查、界面运行取证为GPT-6.1 Sol/ultra；验证及其他专业/通用角色为GPT-6 Luna/max。23个专业角色的model、model_reasoning_effort、service_tier以 `{CODEX_HOME}\agents\` TOML为唯一配置来源，不继承页面表。仅未命中专业职责的通用任务用default/worker/luna_worker；explorer只作通用只读探索，均为Luna/max。
 
 主任务与子任务的模型、推理及服务层分别核对，不从主任务或配置反推实际值。物理全局和角色服务层基线仍为default；features.fast_mode=true只保留选择能力。所有子智能体预设非Fast，03不得回退Sol；不得静默换模型、降低推理或启用Fast。未暴露运行态值写UNKNOWN；服务层未暴露且无相反证据可继续，SERVICE_TIER_ACTUAL=UNKNOWN，不宣称实测非Fast。明确发现priority/Fast、模型/推理不符、固定角色不可用或被拒绝，停止相关派发并报SUBAGENT_TIER_BLOCKED。更高优先级运行时明确指定编排、模型或服务层时按其执行，记录可确认实际值；不扩大授权或证据层级。
 
@@ -84,7 +84,7 @@
 
 ## 5. 专业智能体协作（默认）
 
-先完成第1节的理解和选路。一个目标保持同一MILESTONE_ID、主合同和主RUN；普通派单只写目标、准确范围/权限、已有证据、必要检查与交付结果。明确唯一写入者、集成构建/运行执行者和父级回包目标。03/05仅用户、有效合同或具体风险需要独立证据时加入；独立判断不等于重复测试。
+先完成第1节的理解和选路。一个目标保持同一MILESTONE_ID、主合同和主RUN；普通派单只写目标、准确范围/权限、已有证据、必要检查与交付结果。明确唯一写入者、集成构建/运行执行者和父级回包目标。03/05仅用户、有效合同或具体风险需要独立证据时加入；独立判断不等于重复测试。因具体风险主动派03时，用一句话写清当前工作进度、待核实的行为和现有证据缺口。
 
 每份派单有唯一DISPATCH_ID，沿用合同revision、批准、允许结果分支和累计失败/消耗。唯一实例只向直接父任务回包一次；父任务核验后整合，不靠自报PASS、不要求用户转发。迟到、重复、错项目、错角色、来源或revision不匹配不推进；换角色/换页/续作不重置预算。角色可建议下一角色，由父任务派发，不相互越级。
 

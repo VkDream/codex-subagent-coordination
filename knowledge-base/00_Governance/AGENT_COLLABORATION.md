@@ -18,12 +18,13 @@
 
 ## 3. 有限协作树
 
-参考角色包括 17 个专业角色和 4 个通用角色。00·总监由主任务承担；01·诊断、02·开发、03·审查、04·修复和 05·验证按需要由父任务选择。
+参考角色包括 23 个专业角色和 4 个通用角色。00·总监由主任务承担；01·诊断、02·开发、03·审查、04·修复和 05·验证按需要由父任务选择。
 
-01—05 仅在父任务授权且运行时支持时，可派发以下 12 个专业叶节点：
+01—05 仅在父任务授权且运行时支持时，可派发以下 18 个专业叶节点：
 
 - doc-writer、fe-designer、image-analyst、log-forensics、mini-coder、night-guard；
-- run-trace-auditor、spc-data-analyst、wpf-designer、x-topic-scout、architecture-diagrammer、code-simplifier。
+- run-trace-auditor、spc-data-analyst、wpf-designer、x-topic-scout、architecture-diagrammer、code-simplifier；
+- researcher、github-researcher、docs-researcher、native-interop-specialist、build-release-investigator、ui-runtime-investigator。
 
 专业叶节点不得继续派生。01—05 不彼此派发，也不使用 default、worker、explorer、luna-worker 或新建用户页面绕过白名单。全树最多 8 个执行中的子智能体，不含主任务；当前运行时或合同更低时服从更低限制。名额由主任务统一分配，不以某一分支的余量推算全树余量。
 
@@ -37,7 +38,7 @@
 
 ## 5. 配置、授权与证据边界
 
-角色参考设置为 17 个专业角色和 4 个通用角色：kb-01、kb-02、kb-04、fe-designer、log-forensics、run-trace-auditor、wpf-designer、architecture-diagrammer 和 code-simplifier 使用 GPT-6.1 Sol / ultra；kb-03 使用 GPT-6 Astra / ultra；其余角色使用 GPT-6 Luna / max。各角色 TOML 中的 service_tier 预设为 default。
+角色参考设置为 23 个专业角色和 4 个通用角色：kb-01、kb-02、kb-04、fe-designer、log-forensics、run-trace-auditor、wpf-designer、architecture-diagrammer、code-simplifier、native-interop-specialist、build-release-investigator 和 ui-runtime-investigator 使用 GPT-6.1 Sol / ultra；kb-03 使用 GPT-6 Astra / ultra；其余角色使用 GPT-6 Luna / max。各角色 TOML 中的 service_tier 预设为 default。
 
 模型、推理强度、服务层和 Skill 设置只是预设。分别核对主任务和子任务的实际运行信息，不从配置或主任务状态推断。未暴露实际模型、推理强度或服务层时写 UNKNOWN；固定 default 预设下服务层未暴露且无相反证据时，可继续并记录 SERVICE_TIER_ACTUAL=UNKNOWN。明确发现实际模型、推理不符、priority/Fast、固定角色不可用或被拒绝时，停止相关派发并报告 SUBAGENT_TIER_BLOCKED，不静默换模型或回退 Fast。
 
