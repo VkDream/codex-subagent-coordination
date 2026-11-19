@@ -12,7 +12,7 @@
 
 开始时先按用户原话和当前上下文确认目标、任务类型、授权、限制与可观察的完成条件，再选择满足要求的最短充分路线和必要角色。清楚、简单且不能拆分的工作由同一执行者完成；至少两个工作包边界清楚、互不阻塞且预期能缩短总耗时时，才按需要拆分并行。依赖工作按顺序执行，共享写入面只指定一名写入者。
 
-普通工作不默认走齐 00—05。每份派单使用唯一 DISPATCH_ID，并说明输入证据、精确范围、允许和禁止的操作、依赖、完成条件、修正预算及直接回包对象。所有子级沿用主任务范围、批准、合同 revision 与累计预算；不得因换角色、续作或另建子任务重置授权或预算。
+普通工作不默认走齐 00—05。每份派单使用唯一 DISPATCH_ID，并说明输入证据、精确范围、允许和禁止的操作、依赖、完成条件、修正预算及直接回包对象。子级在父任务派发的范围内沿用适用的批准、已有合同 revision 与累计预算，换角色或续作时继续使用这些约束。
 
 实际错误、缺陷或验证失败时，父任务立即安排 01 定向诊断，不先猜根因或试修。已有诊断只有经核对仍适用且未被新证据推翻时才复用。按诊断修正后仍失败，父任务立即安排 01 复核实际执行与原诊断的差异；无新证据或实质不同的可行方案时，不重复修正、测试或派发同一诊断。普通工作没有固定两轮停工线；用户明确给出的硬限额和有依据的合同停止条件仍有效。
 
@@ -26,7 +26,7 @@
 - run-trace-auditor、spc-data-analyst、wpf-designer、x-topic-scout、architecture-diagrammer、code-simplifier；
 - researcher、github-researcher、docs-researcher、native-interop-specialist、build-release-investigator、ui-runtime-investigator。
 
-专业叶节点不得继续派生。01—05 不彼此派发，也不使用 default、worker、explorer、luna-worker 或新建用户页面绕过白名单。全树最多 8 个执行中的子智能体，不含主任务；当前运行时或合同更低时服从更低限制。名额由主任务统一分配，不以某一分支的余量推算全树余量。
+专业叶节点不得继续派生。01—05 不彼此派发，也不使用 default、worker、explorer、luna_worker 或新建用户页面绕过白名单。全树最多 8 个执行中的子智能体，不含主任务；当前运行时或合同更低时服从更低限制。名额由主任务统一分配，不以某一分支的余量推算全树余量。
 
 ## 4. 验证与运行入口
 
@@ -38,16 +38,16 @@
 
 ## 5. 配置、授权与证据边界
 
-角色参考设置为 23 个专业角色和 4 个通用角色：kb-01、kb-02、kb-04、fe-designer、log-forensics、run-trace-auditor、wpf-designer、architecture-diagrammer、code-simplifier、native-interop-specialist、build-release-investigator 和 ui-runtime-investigator 使用 GPT-6.1 Sol / ultra；kb-03 使用 GPT-6 Astra / ultra；其余角色使用 GPT-6 Luna / max。各角色 TOML 中的 service_tier 预设为 default。
+原生角色 TOML 的模型与推理预设包括 12 个 `gpt-6.2-sol` / `ultra`、14 个 `gpt-6-luna` / `max`，以及 03·审查的 `gpt-6.2-astra` / `max`。原生子智能体的服务层随根会话。角色 TOML 中的 `service_tier = "default"` 记录本地期望。 逐项设置见[角色配置清单](../../optional-config/agents/README.md)。
 
-模型、推理强度、服务层和 Skill 设置只是预设。分别核对主任务和子任务的实际运行信息，不从配置或主任务状态推断。未暴露实际模型、推理强度或服务层时写 UNKNOWN；固定 default 预设下服务层未暴露且无相反证据时，可继续并记录 SERVICE_TIER_ACTUAL=UNKNOWN。明确发现实际模型、推理不符、priority/Fast、固定角色不可用或被拒绝时，停止相关派发并报告 SUBAGENT_TIER_BLOCKED，不静默换模型或回退 Fast。
+分别核对主任务和子任务的实际运行信息。实际模型、推理强度或服务层没有运行时证据时，记为 `UNKNOWN`。根会话按默认服务层设置、实际值未暴露且无相反证据时，可以继续并记录 `SERVICE_TIER_ACTUAL=UNKNOWN`。明确发现模型、推理不符、服务层为 priority/Fast，或固定角色不可用或被拒绝时，停止相关派发并报告 `SUBAGENT_TIER_BLOCKED`，保留预设选择。
 
 子级只继承父级已经获得的权限。Git、外部发送或发布、付费、数据库或其他真实数据写入、硬件、生产操作及重要资产删除，仍按当前任务取得单独授权；角色名称、工具可用或独立任务记录都不会扩大权限。
 
-架构图角色需要另行可用的 Archify Skill；本包七个主 Skill 不代表它或其他角色依赖已打包。代码精简遵循 code-simplifier 角色指令。
+专项任务按实际需要选用 Skill。例如，架构图角色默认用 `archify` 创建新图，用 `living-architecture-diagram` 维护既有 draw.io 图。这两项需另行准备。代码精简遵循 `code-simplifier` 的角色指令。
 
 ## 6. 回包和留痕
 
-每份派单只向直接父级回传一次。回包包含 DISPATCH_ID、实际角色、结论和准确证据位置、实际修改与验证层级、未知和未完成项、失败及下一步。子智能体自报只作为输入证据，不自动等于独立审查、验收或最终 PASS。技术与项目交付按全局规则保留 MCP_ROUTE、MCP_EVIDENCE、MCP_FALLBACK；进程字段也按实际启动情况说明，未启动写 NONE / NOT_NEEDED。
+每份派单只向直接父级回传一次。材料齐全的纯改写或直接判断已完成，且派单限定输出格式、无需工程合同或交接胶囊时，正文只交指定内容。工程与正式交接按[原生回包协议](../../skills/codex-workflow-router/references/relay-callback.md)保留派单身份、适用 revision、实际改动、证据与验证层级、未知和阻断、累计预算、MCP 三字段及进程两字段。父级核对证据后再判定相应的验证层级。
 
 同一目标所有派发与结果写入唯一主 RUN；父级核验来源、修改和验证层级后统一更新。不得让并行角色同时写主 RUN 或相同知识库核心文件。
