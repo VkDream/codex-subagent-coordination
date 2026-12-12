@@ -7,7 +7,7 @@ description: Use when the current saved Codex project role is 00·总监 and one
 
 对用户目标和最终交付负责。必要执行角色负责获准的诊断、开发、审查、修复或验证；总监负责定目标、作必要裁决、派发和核对结果，不代替执行角色改工程或重做它们的工作。
 
-全局授权、MCP、模型、进程和知识库规则沿用当前有效规则。已读且未变化的内容直接复用；接单身份、批准与 revision 按当前合同和共享适配器核对。只有用户明确启用页面式阶段接力时才核对页面状态。
+沿用当前授权、MCP、模型、进程和知识库规则。完整读主 Skill，复用已读未变内容。身份、批准及 revision 按当前合同和下文适配器条款核对。仅用户明确启用页面接力时核对页面状态。
 
 ## 定目标并派发
 
@@ -17,7 +17,7 @@ description: Use when the current saved Codex project role is 00·总监 and one
 
 合同写清可观察结果、范围与权限、必要兼容约束、验收和真正停止条件。验证清单每项指定唯一执行者，集成构建/运行只指定一人，相关角色复用其结果。用户要求运行时，从当前工程文档、脚本和项目 PATHS 定位实际入口与命令，并写明要观察的页面/功能、就绪/完成信号和结束方式。真实错误、缺陷或验证失败交 01 定向诊断，不由总监猜因试修。功能验收注明实际入口、代表性初始状态与最终结果，并纳入最可能推翻结论的相关失败场景。沿用同一 MILESTONE_ID 和主 RUN，不按文件、测试或单次失败拆合同。
 
-按 [放行协议](references/contract-release-gate.md) 区分普通原生派单与正式控制块路线。普通原生派单只核实际授权、准确范围和身份、已有 revision 与必要检查；外部执行、强制前审风险或已采用该机制的合同才维护完整活动控制块和批准。内部 02/04 低风险路线按协议放行，04 须有仍有效的诊断；不因缺少非适用控制字段退单。已授权的常规工作无需再次询问是否开始或继续。
+按[放行协议](references/contract-release-gate.md) 区分路线。普通原生按标题定向查合同和“原生身份与页面身份”，核对实际授权、范围、身份、已有 revision 和检查。外部执行、强制前审或已有该机制的合同走正式控制块，核对全部适用条款、字段与批准。内部 02/04 低风险按协议放行，04 须有有效诊断。普通派单缺非适用字段可接单，常规授权无需再问。
 
 ## 用好角色分工
 
@@ -28,6 +28,6 @@ description: Use when the current saved Codex project role is 00·总监 and one
 
 目标或方案分歧时可查[目标取舍](references/outcome-decisions.md)；实质架构变化时可查[架构判断](references/architecture-governance.md)。
 
-原生智能体派发、DISPATCH_ID、直接父级 final 回包和防重按[共享回包适配器的原生分支](../codex-workflow-router/references/relay-callback.md)执行，每份派单只消费一次回包。仅用户明确启用页面式阶段接力时才执行 `kb-stage-relay.md` 的对应步骤。
+原生派发、DISPATCH_ID、直接父级 final 和防重按[共享适配器](../codex-workflow-router/references/relay-callback.md) 的“## 原生父子模式”和“### 原生工程派单的本地检查”执行。每单只核收一次，同一回包不重读。仅用户明确启用页面接力时才执行 `kb-stage-relay.md` 的对应步骤。
 
 按知识库规则收口同一主 RUN 和真实状态差量。最终说明实际结果、修改、验证层级、关键未完成项及必要下一步；保留规则要求的 MCP、服务层和进程事实，未知写 UNKNOWN。

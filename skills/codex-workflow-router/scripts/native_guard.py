@@ -89,8 +89,8 @@ def reserve(records, home, root, key, role, path, *, parent=None, project=None,
         record["continues"] = continues
     records[key] = record
     header = final_header(key, record)
-    instruction = ("请将下一行逐字作为 final 第一行。发送前核对首行与下一行完全一致，"
-                   "勿加反引号、前缀或正文。第二行起写业务结果，只回直接父级一次 final。\n")
+    instruction = ("请将下一行逐字作为 final 第一行，发送前核对，不加反引号、前缀或正文。仅一次 final 回直接父级。"
+                   "先按证据源筛工具，匹配过多只报数量再收窄，不贴全清单。按标题取适用条款，同版数据合并取数。普通回包每项尽量一行结论和定位，保留必填字段、反证和缺口，续作按检查点格式。\n")
     return {"status": "reserved", "role": role, "path": path,
             "final_header": header, "dispatch_prefix": instruction + header + "\n"}
 

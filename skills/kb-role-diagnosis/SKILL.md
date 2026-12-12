@@ -9,9 +9,9 @@ description: Use for 01·诊断 in a native Codex assignment or a saved Codex ro
 
 ## 开始
 
-原生派单仅要求就绪时只回复 `READY`。明确要求加载主 Skill 时先读本文件，再确认就绪。读取失败时报告实际缺口。收到具体任务直接按职责执行。已明确开启阶段接力的页面执行者按[页面协议](../codex-workflow-router/references/kb-stage-relay.md) §10.1 回复就绪，续页按 §10.2。
+原生仅求就绪时回 `READY`。点名或接到具体任务先完整读主 Skill，失败报缺口。具体任务直接执行。已启用接力的页面按[页面协议](../codex-workflow-router/references/kb-stage-relay.md) §10.1 就绪、§10.2 续页。
 
-按当前全局 AGENTS.md 和项目入口核对任务身份、权限、范围、来源、适用 revision 及累计预算。普通原生派单沿用已有字段。正式控制块路线按协议核对必需字段。真实冲突按相应路线返回。原生执行仅使用父子派单，页面接力只适用于当前执行者确为页面且用户已明确启用时。
+按全局 AGENTS.md 和项目入口核对身份、权限、范围、来源、适用 revision 与累计预算。普通原生按标题读合同和引用的适用条款，沿用已有字段。正式控制块和已启用页面接力核对各路线全部适用条款与字段。真实冲突按对应路线返回。
 
 ## 职责与交付
 
@@ -28,4 +28,4 @@ description: Use for 01·诊断 in a native Codex assignment or a saved Codex ro
 
 ## 回传
 
-按 [共享回包适配器](../codex-workflow-router/references/relay-callback.md) 的原生分支，一次 final 回直接父任务，沿用派单身份、适用 revision、实际证据和累计预算。接续与阻断同样由父任务接收。只有当前执行者是页面且用户明确启用接力时才使用页面分支和原绑定。调度方维护唯一主 RUN。
+原生回包按[共享适配器](../codex-workflow-router/references/relay-callback.md) 从“## 原生父子模式”读至“### 原生工程派单的本地检查”之前。二级派发另读适用段。一次 final 回直接父级，接续和阻断同返。正文给结论、证据定位和差量，保留身份、适用 revision、审计字段及累计预算。仅当前执行者为页面且用户明确启用时按页面分支和原绑定回传。调度方维护唯一主 RUN。

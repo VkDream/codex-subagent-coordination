@@ -28,7 +28,7 @@ Do not load it for a clear single-domain task with an obvious specialist Skill.
    - A direct read is allowed when an exact file, symbol, or line is strictly narrower and no cross-file relation or current external fact is needed; record DIRECT_READ_NARROWER:<target>.
    - Use no MCP only with one of these reasons: NO_RELEVANT_MCP; MCP_UNAVAILABLE:<server>; DIRECT_READ_NARROWER:<target>; MCP_NOT_USEFUL:<server/tool> after one bounded probe establishes the limitation. Keep any fallback narrow and report failures or unknowns.
 4. Keep work direct when it is small and inseparable. Otherwise dispatch only necessary, independent packages, in parallel where useful, under the roles and delegation limits in global AGENTS.md. Each short dispatch contains only the goal, exact scope, existing evidence, required checks, and expected result. Keep write scopes separate, route each callback to its immediate parent, and name one executor for any shared integration build or run. Ordinary work does not require the full 00–05 chain.
-   For native engineering dispatches, follow the native section of references/relay-callback.md before spawning and when consuming results. Use its model inventory check for local model migrations.
+   For native engineering dispatches, use the native section of references/relay-callback.md before spawning and when consuming results. Reuse the section if unchanged. Read the local checks for dispatch, binding or acceptance, and the model inventory step for migrations. Use the page section only for enabled page relay.
 5. Select a reference only when it changes the route:
    - Read references/personal-skill-map.md for recurring workflows or ambiguous cross-domain requests; use it as an index, not a bundle.
    - Read references/capability-map.md only when a complete local inventory is needed; read references/online-skill-sources.md only when evaluating public Skills.
@@ -39,6 +39,6 @@ Do not load it for a clear single-domain task with an obvious specialist Skill.
 
 ## Completion and route record
 
-Use one agreed set of focused checks and stop when it establishes the requested result. Do not add checks, tests, or role stages without a requirement or a concrete risk.
+Group questions about the same snapshot. Select fields and merge overlapping ranges before displaying results. Keep exact errors, locations, conflicting values and coverage gaps. Recheck affected evidence after a change. Use one agreed set of focused checks and stop when it establishes the requested result. Do not add checks, tests, or role stages without a requirement or a concrete risk.
 
 For technical/project delivery and relay callbacks, report MCP_ROUTE, MCP_EVIDENCE, and MCP_FALLBACK as required by global rules. Record actual calls and their evidence; tool availability or configuration alone is not use. Include PROCESS_OWNERSHIP and PROCESS_CLEANUP when this task started a background or long-lived process. Do not create a separate routing form or empty-field report for ordinary work.
