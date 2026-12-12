@@ -7,6 +7,15 @@ import unittest
 import native_guard as guard
 
 
+AUDIT_FIELDS = (
+    "MCP_ROUTE=NONE:NO_RELEVANT_MCP",
+    "MCP_EVIDENCE=NONE",
+    "MCP_FALLBACK=NONE",
+    "PROCESS_OWNERSHIP=NONE",
+    "PROCESS_CLEANUP=NOT_NEEDED",
+)
+
+
 class NativeTests(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
@@ -27,9 +36,11 @@ class NativeTests(unittest.TestCase):
     def reserve(self, key, **kw):
         return guard.reserve(self.rows, self.home, "root", key, "kb-03-review", "/root/" + key, **kw)
 
-    def write_log(self, message="DISPATCH_ID=one\nResult", *, activity=None, source=None,
+    def write_log(self, message=None, *, activity=None, source=None,
                   model="astra", effort="max", tier="default", sandbox="danger-full-access",
                   disabled=True, turn="turn", thread="agent", completed=True):
+        if message is None:
+            message = "\n".join(("DISPATCH_ID=one", "Result", *AUDIT_FIELDS))
         src = dict(parent_thread_id="root", agent_role="kb-03-review", agent_path="/root/one")
         src.update(source or {})
         context = dict(turn_id=turn, root_turn_id="r", model=model, effort=effort,
@@ -57,7 +68,9 @@ class NativeTests(unittest.TestCase):
 
     def test_realistic_once(self):
         # A legacy bound record contains the identity fields and needs no migration.
+        del self.rows["one"]["audit"]
         self.rows["one"].update(status="bound", thread="agent", turn="turn", root_turn="r")
+        self.write_log("DISPATCH_ID=one\nResult")
         self.assertEqual(self.accept()["access"], "instruction-only")
         with self.assertRaisesRegex(guard.Blocked, "CLOSED"):
             self.accept()
@@ -149,7 +162,7 @@ class NativeTests(unittest.TestCase):
         self.rows.clear()
         dispatch = self.reserve("one", project="p", milestone="m")
         self.assertEqual(dispatch["final_header"], "DISPATCH_ID=one")
-        instruction, header, body = (dispatch["dispatch_prefix"] + "scope").splitlines()
+        header, instruction, body = (dispatch["dispatch_prefix"] + "scope").splitlines()
         self.assertIn("final 第一行", instruction)
         self.assertEqual((header, body), (dispatch["final_header"], "scope"))
         self.rows.clear()
@@ -158,7 +171,7 @@ class NativeTests(unittest.TestCase):
         header = self.reserve("one", revision="R2")["final_header"]
         self.assertEqual(header, "DISPATCH_ID=one CONTRACT_REVISION=R2")
         self.assertNotIn("final_header", self.rows["one"])
-        self.write_log(header + "\nResult")
+        self.write_log("\n".join((header, "Result", *AUDIT_FIELDS)))
         self.check()
         self.assertEqual(self.accept()["status"], "accepted")
 
@@ -176,8 +189,93 @@ class NativeTests(unittest.TestCase):
             self.write_log(wrong + "\n" + header + "\nResult")
             with self.subTest(wrong=wrong), self.assertRaisesRegex(guard.Blocked, "BAD_FINAL_HEADER"):
                 self.accept()
-        self.write_log(header + "\r\nExample: DISPATCH_ID=one2 CONTRACT_REVISION=R1 PROJECT_ID=q MILESTONE_ID=n")
+        self.write_log("\r\n".join((header, "Example: DISPATCH_ID=one2 CONTRACT_REVISION=R1 PROJECT_ID=q MILESTONE_ID=n",
+                                  *AUDIT_FIELDS)))
         self.assertEqual(self.accept()["status"], "accepted")
+
+    def test_legacy_reserved_record_can_bind_and_accept(self):
+        del self.rows["one"]["audit"]
+        self.write_log("DISPATCH_ID=one\nResult")
+        self.assertEqual(self.check()["status"], "bound")
+        self.assertEqual(self.accept()["status"], "accepted")
+
+    def test_audited_final_accepts_inline_and_markdown_fields(self):
+        bodies = {
+            "inline": "Result " + " ".join(AUDIT_FIELDS),
+            "result after fields": "；".join(AUDIT_FIELDS) + "；结论已核实",
+            "backticks": "Result\r\n" + "\r\n".join(f"`{field}`" for field in AUDIT_FIELDS),
+            "bold": "Result\n" + "\n".join(f"**{field}**" for field in AUDIT_FIELDS),
+        }
+        for style, body in bodies.items():
+            with self.subTest(style=style):
+                self.rows.clear()
+                self.reserve("one")
+                self.assertIs(self.rows["one"]["audit"], True)
+                self.write_log("DISPATCH_ID=one\r\n" + body)
+                self.check()
+                self.assertEqual(self.accept()["status"], "accepted")
+
+    def test_audited_final_rejects_missing_empty_and_duplicate_fields(self):
+        self.check()
+        for index, field in enumerate(AUDIT_FIELDS):
+            name = field.partition("=")[0]
+            before, after = AUDIT_FIELDS[:index], AUDIT_FIELDS[index + 1:]
+            for case, replacement in [("missing", ()), ("empty", (name + "= \t",)),
+                                      ("duplicate", (field, field))]:
+                with self.subTest(field=name, case=case):
+                    self.write_log("\n".join(("DISPATCH_ID=one", "Result", *before, *replacement, *after)))
+                    with self.assertRaisesRegex(guard.Blocked, "AUDIT|EMPTY_FINAL_BODY"):
+                        self.accept()
+                    self.assertEqual(self.rows["one"]["status"], "bound")
+
+    def test_audited_final_rejects_fields_only_and_markdown_examples(self):
+        self.check()
+        audit = "\n".join(AUDIT_FIELDS)
+        bodies = {
+            "audit only": " ".join(AUDIT_FIELDS),
+            "numbered list": "\n".join(f"{i}. {v}" for i, v in enumerate(AUDIT_FIELDS, 1)),
+            "bullets": "\n".join(f"- **{v}**" for v in AUDIT_FIELDS),
+            "blank result cell": " | ".join(AUDIT_FIELDS) + " |",
+            "quote": "Result\n> " + "\n> ".join(AUDIT_FIELDS),
+            "backtick fence": f"Result\n```text\n{audit}\n```",
+            "tilde fence": f"Result\n~~~text\n{audit}\n~~~",
+        }
+        for case, body in bodies.items():
+            with self.subTest(case=case):
+                self.write_log("DISPATCH_ID=one\n" + body)
+                with self.assertRaisesRegex(guard.Blocked, "AUDIT|EMPTY_FINAL_BODY"):
+                    self.accept()
+                self.assertEqual(self.rows["one"]["status"], "bound")
+
+    def test_formal_final_requires_audit(self):
+        self.rows.clear()
+        header = self.reserve("one", formal=True, project="p", milestone="m", revision="R2")["final_header"]
+        self.assertIs(self.rows["one"]["audit"], True)
+        self.write_log(header + "\nResult")
+        self.check()
+        with self.assertRaisesRegex(guard.Blocked, "AUDIT|EMPTY_FINAL_BODY"):
+            self.accept()
+        self.assertEqual(self.rows["one"]["status"], "bound")
+
+    def test_dispatch_instruction_cannot_be_the_final_header(self):
+        self.rows.clear()
+        header, instruction = self.reserve("one")["dispatch_prefix"].splitlines()
+        self.write_log("\n".join((instruction, header, "Result", *AUDIT_FIELDS)))
+        self.check()
+        with self.assertRaisesRegex(guard.Blocked, "BAD_FINAL_HEADER"):
+            self.accept()
+        self.assertEqual(self.rows["one"]["status"], "bound")
+
+    def test_checkpoint_marker_must_be_on_the_second_line_without_decoration(self):
+        self.check()
+        for marker in (" CONTINUATION_CHECKPOINT", "CONTINUATION_CHECKPOINT\t", "`CONTINUATION_CHECKPOINT`",
+                       "## CONTINUATION_CHECKPOINT", "- CONTINUATION_CHECKPOINT", "1. **CONTINUATION_CHECKPOINT**",
+                       "> CONTINUATION_CHECKPOINT", "\nCONTINUATION_CHECKPOINT"):
+            with self.subTest(marker=marker):
+                self.write_log("\n".join(("DISPATCH_ID=one", marker, "Remaining work", *AUDIT_FIELDS)))
+                with self.assertRaisesRegex(guard.Blocked, "BAD_CHECKPOINT_MARKER"):
+                    self.accept()
+                self.assertEqual(self.rows["one"]["status"], "bound")
 
     def test_pending_and_bound_identity_cannot_change(self):
         self.write_log(completed=False)
@@ -232,7 +330,7 @@ class NativeTests(unittest.TestCase):
         self.write_log("DISPATCH_ID=two\nResult", thread="new_agent")
         with self.assertRaisesRegex(guard.Blocked, "TURN_ALREADY_BOUND"):
             self.check("two", thread="new_agent")
-        self.write_log("DISPATCH_ID=two\nResult", turn="new_turn")
+        self.write_log("\n".join(("DISPATCH_ID=two", "Result", *AUDIT_FIELDS)), turn="new_turn")
         self.check("two", turn="new_turn")
         self.assertEqual(self.accept("two")["status"], "accepted")
 
@@ -287,7 +385,7 @@ class NativeTests(unittest.TestCase):
         self.write_log("DISPATCH_ID=two\nResult", turn="next_turn", source={"agent_path": "/root/two"})
         with self.assertRaisesRegex(guard.Blocked, "THREAD_ALREADY_BOUND"):
             self.check("two", turn="next_turn")
-        self.write_log("DISPATCH_ID=two\nResult mentions CONTINUATION_CHECKPOINT", thread="next_agent",
+        self.write_log("\n".join(("DISPATCH_ID=two", "Result mentions CONTINUATION_CHECKPOINT", *AUDIT_FIELDS)), thread="next_agent",
                        turn="next_turn", source={"agent_path": "/root/two"})
         self.check("two", thread="next_agent", turn="next_turn")
         self.assertEqual(self.accept("two")["status"], "accepted")

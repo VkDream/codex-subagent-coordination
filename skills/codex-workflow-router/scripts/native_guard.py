@@ -76,7 +76,7 @@ def reserve(records, home, root, key, role, path, *, parent=None, project=None,
     require(re.fullmatch(re.escape(prefix) + r"/[a-z0-9_]+", path), "INVALID_PATH")
     require(not any(r["status"] in BUSY and r["path"] == path for r in records.values()),
             "PATH_BUSY")
-    record = dict(status="reserved", parent=parent, sender=sender, path=path, role=role,
+    record = dict(status="reserved", audit=True, parent=parent, sender=sender, path=path, role=role,
                   project=project, milestone=milestone, revision=revision, formal=formal,
                   isolate=isolate, readonly=readonly, root_turn=root_turn,
                   model=data["model"], effort=data["model_reasoning_effort"])
@@ -89,10 +89,9 @@ def reserve(records, home, root, key, role, path, *, parent=None, project=None,
         record["continues"] = continues
     records[key] = record
     header = final_header(key, record)
-    instruction = ("请将下一行逐字作为 final 第一行，发送前核对，不加反引号、前缀或正文。仅一次 final 回直接父级。"
-                   "先按证据源筛工具，匹配过多只报数量再收窄，不贴全清单。按标题取适用条款，同版数据合并取数。普通回包每项尽量一行结论和定位，保留必填字段、反证和缺口，续作按检查点格式。\n")
+    instruction = "final 第一行原样复制上方 DISPATCH_ID 整行，不抄说明。正文另起，保留结论、证据、缺口，逐项写实 MCP_ROUTE、MCP_EVIDENCE、MCP_FALLBACK、PROCESS_OWNERSHIP、PROCESS_CLEANUP（各用键=值）。检查点按协议。按证据源筛工具，合并取数，不贴清单。只回父级一次。\n"
     return {"status": "reserved", "role": role, "path": path,
-            "final_header": header, "dispatch_prefix": instruction + header + "\n"}
+            "final_header": header, "dispatch_prefix": header + "\n" + instruction}
 
 
 def runtime(log):
@@ -159,6 +158,52 @@ def verify(record, log, *, final=False):
     return observed, done.get("last_agent_message") or ""
 
 
+AUDIT_FIELDS = ("MCP_ROUTE", "MCP_EVIDENCE", "MCP_FALLBACK", "PROCESS_OWNERSHIP", "PROCESS_CLEANUP")
+AUDIT_KEY = re.compile(r"(?<![A-Za-z0-9_])(" + "|".join(AUDIT_FIELDS) + r")[*` \t]*[=:：]")
+
+
+def without_markup(line):
+    line = re.sub(r"^\s*(?:\d+[.)、]|[-+*#>]+)\s*", "", line)
+    return line.strip(" \t*#-`|｜·:：")
+
+
+def check_audit(body):
+    """Check structure only. The parent still verifies evidence and field values."""
+    seen = set()
+    has_result = False
+    fence = None
+    for line in body.splitlines():
+        line = line.strip()
+        if fence:
+            if line.startswith(fence) and not line.strip(fence[0]):
+                fence = None
+            continue
+        opening = re.match(r"`{3,}|~{3,}", line)
+        if opening:
+            fence = opening.group()
+            continue
+        if not line or line.startswith(">"):
+            continue
+        fields = list(AUDIT_KEY.finditer(line))
+        lead = line[:fields[0].start()] if fields else line
+        if without_markup(lead):
+            has_result = True
+        for i, match in enumerate(fields):
+            name = match.group(1)
+            require(name not in seen, "DUPLICATE_AUDIT_FIELD:" + name)
+            end = fields[i + 1].start() if i + 1 < len(fields) else len(line)
+            part = line[match.end():end].lstrip(" \t*`")
+            parts = re.split(r"[;；]", part)
+            value = re.split(r"[|｜,，。·]", parts[0], maxsplit=1)[0].strip(" \t*`")
+            if any(without_markup(text) for text in parts[1:]):
+                has_result = True
+            require(value, "EMPTY_AUDIT_FIELD:" + name)
+            seen.add(name)
+    missing = [name for name in AUDIT_FIELDS if name not in seen]
+    require(not missing, "MISSING_AUDIT_FIELDS:" + ",".join(missing))
+    require(has_result, "EMPTY_FINAL_BODY")
+
+
 def update(records, key, action, log=None, stopped=False, *, thread=None, turn=None):
     entry = records.get(key, {})
     require(entry.get("status") in BUSY, "UNKNOWN_OR_CLOSED_DISPATCH")
@@ -198,6 +243,10 @@ def update(records, key, action, log=None, stopped=False, *, thread=None, turn=N
             require(details.strip(), "EMPTY_CHECKPOINT_BODY")
             entry["status"] = "checkpoint"
         else:
+            if entry.get("audit"):
+                first = without_markup(body.lstrip().splitlines()[0])
+                require(first != "CONTINUATION_CHECKPOINT", "BAD_CHECKPOINT_MARKER")
+                check_audit(body)
             entry["status"] = "accepted"
     return dict(status=entry["status"], **observed)
 
