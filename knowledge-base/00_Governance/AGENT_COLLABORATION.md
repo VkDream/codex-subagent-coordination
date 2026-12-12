@@ -38,7 +38,7 @@
 
 ## 5. 配置、授权与证据边界
 
-原生角色 TOML 的模型与推理预设包括 12 个 `gpt-6.2-sol` / `ultra`、14 个 `gpt-6-luna` / `max`，以及 03·审查的 `gpt-6.2-astra` / `max`。原生子智能体的服务层随根会话。角色 TOML 中的 `service_tier = "default"` 记录本地期望。 逐项设置见[角色配置清单](../../optional-config/agents/README.md)。
+原生角色 TOML 的模型与推理预设包括 12 个 `gpt-6.2-sol` / `ultra`、14 个 `gpt-6-luna` / `max`，以及 03·审查的 `gpt-6.3-astra` / `max`。原生子智能体的服务层随根会话。角色 TOML 中的 `service_tier = "default"` 记录本地期望。 逐项设置见[角色配置清单](../../optional-config/agents/README.md)。
 
 分别核对主任务和子任务的实际运行信息。实际模型、推理强度或服务层没有运行时证据时，记为 `UNKNOWN`。根会话按默认服务层设置、实际值未暴露且无相反证据时，可以继续并记录 `SERVICE_TIER_ACTUAL=UNKNOWN`。明确发现模型、推理不符、服务层为 priority/Fast，或固定角色不可用或被拒绝时，停止相关派发并报告 `SUBAGENT_TIER_BLOCKED`，保留预设选择。
 
@@ -51,3 +51,7 @@
 每份派单只向直接父级回传一次。材料齐全的纯改写或直接判断已完成，且派单限定输出格式、无需工程合同或交接胶囊时，正文只交指定内容。工程与正式交接按[原生回包协议](../../skills/codex-workflow-router/references/relay-callback.md)保留派单身份、适用 revision、实际改动、证据与验证层级、未知和阻断、累计预算、MCP 三字段及进程两字段。父级核对证据后再判定相应的验证层级。
 
 同一目标所有派发与结果写入唯一主 RUN；父级核验来源、修改和验证层级后统一更新。不得让并行角色同时写主 RUN 或相同知识库核心文件。
+
+## 7. 原生任务的核收顺序
+
+根任务使用[本地守卫](../../skills/codex-workflow-router/scripts/native_guard.py)统一计数。派发前登记，派发后用实际父级提供的线程和轮次完成绑定，收到结果后再核收。未绑定、身份不符、旧轮次重放或子项仍在途时，不推进该结果。检查点保留名额，确认旧实例停写后才允许以新的身份续作。正式合同的授权、版本与实际产物仍由父级核查。

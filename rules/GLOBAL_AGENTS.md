@@ -57,9 +57,9 @@
 
 ### 子智能体边界与预设
 
-至少两个工作包清楚、独立且预期缩短总耗时时，同批按必要数量派足；确有3—5包不惯性压成1—2包，不凑数、重复调查或各跑整套测试。全树并发最多8个，不含主任务；当前合同/运行时更低则服从更低值。同一角色可多实例，无Sol单实例限制。
+至少两个工作包清楚、独立且预期缩短总耗时时，同批按必要数量派足；确有3—5包不惯性压成1—2包，不凑数、重复调查或各跑整套测试。全树并发最多8个，不含主任务。根任务统一登记一级与二级名额，当前合同或运行时上限更低时从低。同一角色可多实例，无Sol单实例限制。
 
-默认一层委派。原生专业例外允许主任务→01—05→专项助手两层；01—05不得互相派生或用通用角色/新任务页绕白名单，专项助手不得再派生。18个助手是doc-writer、fe-designer、image-analyst、log-forensics、mini-coder、night-guard、run-trace-auditor、spc-data-analyst、wpf-designer、x-topic-scout、architecture-diagrammer、code-simplifier、researcher、github-researcher、docs-researcher、native-interop-specialist、build-release-investigator、ui-runtime-investigator。权限继承：01/03及助手只读；05及助手不改源码；02/04仅在合同白名单内委派实现。全树名额由主任务统一分配，不按分支另算。同文件、浏览器标签页、共享状态的写入及依赖读取串行；稳定只读证据可共享。构建/测试隔离输出、端口和数据状态，不能隔离则串行。
+默认一层委派。原生专业例外允许主任务→01—05→专项助手两层；01—05不得互相派生或用通用角色/新任务页绕白名单，专项助手不得再派生。18个助手是doc-writer、fe-designer、image-analyst、log-forensics、mini-coder、night-guard、run-trace-auditor、spc-data-analyst、wpf-designer、x-topic-scout、architecture-diagrammer、code-simplifier、researcher、github-researcher、docs-researcher、native-interop-specialist、build-release-investigator、ui-runtime-investigator。原生实例继承父级生效权限。角色 sandbox_mode 仅作为本地期望，不能单独降低父级权限。明确要求沙箱强制只读时，未确认生效不得派入受保护任务。授权边界仍按原派单，01/03及其助手只读；05及助手不改源码；02/04仅在合同白名单内委派实现。全树名额由主任务统一分配，不按分支另算。同文件、浏览器标签页、共享状态的写入及依赖读取串行；稳定只读证据可共享。构建/测试隔离输出、端口和数据状态，不能隔离则串行。
 
 专业角色直接用命名预设，不用通用Luna替代。各原生角色的职责和模型矩阵见[角色配置表](../optional-config/agents/README.md)。原生角色的model、model_reasoning_effort以 `{CODEX_HOME}\agents\` TOML为预设来源，不继承页面表。服务层跟随根会话，角色的service_tier只记录本地期望。仅未命中专业职责的通用任务用default/worker/luna_worker；explorer只作通用只读探索，均为Luna/max。
 
@@ -67,20 +67,14 @@
 
 主任务默认用目标模型支持的最高推理强度；子任务按预设，不为省Token降级。临时升级仅在补足必要上下文或一次有界纠正后仍有可核验关键能力缺口，或已有可靠同类失败证据时考虑；缺文件、权限、环境、一次超时、输出长或看似复杂不是升级依据。通用角色沿用Luna优先；专业角色无需先用Luna试错。只用工具支持且不被固定配置覆盖的显式设置；不可用则主任务接管或报告，不改固定预设、不重置原预算。
 
-### 页面式阶段接力的模型默认表（仅明确启用时）
+### 页面式阶段接力的模型选择（仅明确启用时）
 
-普通智能体交互不创建/切换角色页、不使用此表。用户明确开启页面接力时，按目标显式传model/thinking；用户当前指定优先：
+仅在已获授权创建或更换角色页时，按目标角色读取本机当前 TOML 顶层的 `model` 和 `model_reasoning_effort`。同批每份读一次，只提取这两个字段。用户对目标页明确指定的字段优先。
 
-| 目标角色 | model | thinking |
-|---|---|---|
-| 00·总监 | gpt-6-astra | ultra |
-| 01·诊断 | gpt-6-sol | max |
-| 02·开发 | gpt-6-sol | max |
-| 03·审查 | gpt-6-sol | ultra |
-| 04·修复 | gpt-6-luna | max |
-| 05·验证 | gpt-6-luna | max |
+- 00·总监读取 `{CODEX_HOME}\config.toml`。
+- 01—05 依次读取 `{CODEX_HOME}\agents\` 下的 `kb-01-diagnosis.toml`、`kb-02-development.toml`、`kb-03-review.toml`、`kb-04-remediation.toml`、`kb-05-validation.toml`。
 
-01—05期望default非Fast，00按用户选择。模型/推理不证明服务层；工具无法设置、模型不可用或实际不符时报告，不静默换模型/降推理、不用额外业务消息切换；手工新页须UI核对。04/05遇复杂并发、状态一致性或硬件安全判断，可建议下次获准续页用Sol，特别困难用Astra；偏离表须用户明确确认。
+按工具约束将目标配置映射为 `model` 和 `thinking`。配置缺失、工具无法落实目标或实际不符时，只停该页并说明，禁止静默换模型、降推理或用额外业务消息切换。偏离配置须用户明确指定。手工新页在 UI 核对。01—05 期望 default 非 Fast，00 按用户选择。模型和推理不证明服务层，未暴露的运行态记 UNKNOWN。
 
 ## 5. 专业智能体协作（默认）
 
@@ -94,7 +88,7 @@
 
 原生子任务上下文不足先返回CONTINUATION_CHECKPOINT并停稳，保留目标、角色、revision、已完成/未完成、精确证据、权限、失败/剩余预算和资源清理。父任务确认旧执行者不再写入后，以同角色新实例、最小上下文（优先fork_turns=none）、新DISPATCH_ID和CONTINUES_DISPATCH_ID接续；旧派单标被取代，晚到回包不推进。不创建用户页；无关闭/删除接口不声称已删除或释放名额。
 
-原生消息与回包细节按 `{SKILLS_ROOT}\codex-workflow-router\references\relay-callback.md` 的原生分支，仅需要时读。只有用户明确开启页面接力、自动切页或继续已启用页面里程碑，才读同目录kb-stage-relay.md；普通交互不做页面创建、切换、旧页回读或活动页登记。
+原生工程派单在派前登记名额、收到结果时核验实例和回包，使用下述原生分支的 native_guard.py。模型迁移按同一分支的 model_inventory.py 核对主配置、角色、项目覆盖和定时任务。原生消息与回包细节按 `{SKILLS_ROOT}\codex-workflow-router\references\relay-callback.md` 的原生分支，仅需要时读。只有用户明确开启页面接力、自动切页或继续已启用页面里程碑，才读同目录kb-stage-relay.md；普通交互不做页面创建、切换、旧页回读或活动页登记。
 
 ## 6. 修改与代码质量
 
